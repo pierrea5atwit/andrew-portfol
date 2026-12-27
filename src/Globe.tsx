@@ -7,7 +7,6 @@ import {
   constrain,
   cross,
   dot,
-  fibonacciSphere,
   fromLatLon,
   norm,
   rotate,
@@ -23,7 +22,6 @@ import {
   hexToRgb,
   IDLE_AFTER,
   KNEE_PUSH,
-  LATITUDES,
   LEG_FORWARD,
   LEG_REACH,
   LEGS,
@@ -31,12 +29,8 @@ import {
   LINK,
   MAX_SPEED,
   MAX_TURN,
-  MERIDIAN_SEGMENTS,
-  MERIDIANS,
-  NODE_COUNT,
   REF_R,
   rgba,
-  RING_SEGMENTS,
   SEGMENTS,
   SPIN_RATE,
   STEP_SPEED,
@@ -46,6 +40,7 @@ import {
   WIDTHS,
   type Proj,
 } from "./globe/constants";
+import { buildMeridians, buildNodes, buildRings } from "./globe/geometry";
 
 /**
  * A hollow wireframe globe with a gecko walking on it.
@@ -84,26 +79,9 @@ export default function Globe() {
 
     /* ---------- static geometry, built once ---------- */
 
-    const rings: V3[][] = LATITUDES.map((lat) => {
-      const pts: V3[] = [];
-      for (let i = 0; i < RING_SEGMENTS; i++) {
-        pts.push(fromLatLon(lat, (i / RING_SEGMENTS) * Math.PI * 2));
-      }
-      return pts;
-    });
-
-    const meridians: V3[][] = [];
-    for (let m = 0; m < MERIDIANS; m++) {
-      const lon = (m / MERIDIANS) * Math.PI * 2;
-      const pts: V3[] = [];
-      for (let i = 0; i <= MERIDIAN_SEGMENTS; i++) {
-        const lat = -Math.PI / 2 + (i / MERIDIAN_SEGMENTS) * Math.PI;
-        pts.push(fromLatLon(lat, lon));
-      }
-      meridians.push(pts);
-    }
-
-    const nodes = fibonacciSphere(NODE_COUNT);
+    const rings = buildRings();
+    const meridians = buildMeridians();
+    const nodes = buildNodes();
 
     /* ---------- gecko state ---------- */
 
