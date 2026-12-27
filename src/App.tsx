@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import Globe from "./Globe";
+import Loader from "./Loader";
 import ThemeToggle from "./ThemeToggle";
 import { useTheme } from "./useTheme";
 import Resume from "./Resume";
@@ -41,6 +43,17 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
 export default function App() {
   const [theme, toggleTheme] = useTheme();
 
+  // One promise, created on the first render and never replaced, that the
+  // canvas resolves when it has painted and the curtain waits on.
+  const firstFrame = useRef<{ promise: Promise<void>; resolve: () => void }>();
+  if (!firstFrame.current) {
+    let resolve!: () => void;
+    const promise = new Promise<void>((r) => {
+      resolve = r;
+    });
+    firstFrame.current = { promise, resolve };
+  }
+
   // Featured first, then the rest, in one rail.
   const ordered = [
     ...PROJECTS.filter((p) => p.featured),
@@ -49,7 +62,8 @@ export default function App() {
 
   return (
     <>
-      <Globe theme={theme} />
+      <Loader firstFrame={firstFrame.current.promise} />
+      <Globe theme={theme} onFirstFrame={firstFrame.current.resolve} />
       <ThemeToggle theme={theme} onToggle={toggleTheme} />
       <a className="skip" href="#main">
         Skip to content

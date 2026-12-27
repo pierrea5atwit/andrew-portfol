@@ -54,9 +54,19 @@ function readPalette() {
   };
 }
 
-export default function Globe({ theme }: { theme?: string }) {
+export type GlobeProps = {
+  theme?: string;
+  /** Fired once, after the first frame is on screen. The loader waits on it,
+   *  so it must also fire on the paths that never reach the loop: reduced
+   *  motion, and a canvas that hands back no 2D context. */
+  onFirstFrame?: () => void;
+};
+
+export default function Globe({ theme, onFirstFrame }: GlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const palette = useRef(readPalette());
+  const firstFrame = useRef(onFirstFrame);
+  firstFrame.current = onFirstFrame;
 
   // Re-read on a theme change only. The canvas effect below keeps empty deps,
   // so it never re-runs: remounting it would reseed the gecko and the walk
@@ -66,10 +76,26 @@ export default function Globe({ theme }: { theme?: string }) {
   }, [theme]);
 
   useEffect(() => {
+    let announced = false;
+    /** Idempotent: the loader only needs to hear this once. */
+    const announce = () => {
+      if (announced) return;
+      announced = true;
+      firstFrame.current?.();
+    };
+
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) {
+      announce();
+      return;
+    }
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {
+      // No 2D context at all. There will never be a frame, so release the
+      // loader rather than leave it waiting on a promise that cannot settle.
+      announce();
+      return;
+    }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -181,10 +207,16 @@ export default function Globe({ theme }: { theme?: string }) {
 
     const draw = (alpha: number) => {
       ctx.clearRect(0, 0, W, H);
-      if (alpha <= 0.02) return;
+      if (alpha <= 0.02) {
+        // A cleared canvas is still a painted frame as far as the loader is
+        // concerned: the globe may legitimately start fully faded out.
+        announce();
+        return;
+      }
       const v = view();
       drawGlobe(rings, meridians, nodes, v, alpha);
       drawGecko(gecko, v, alpha);
+      announce();
     };
 
     /* ---------- loop ---------- */
