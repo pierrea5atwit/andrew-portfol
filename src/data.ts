@@ -10,6 +10,24 @@
  *              work that is private, employer-owned, or finished.
  */
 
+/**
+ * The four beats a project gets when you open it.
+ *
+ * `metric` is optional on purpose. Three of these earned no number, and
+ * inventing one for them would be the fastest way to make the honest ones
+ * worthless. If there is no measurement, the result says so in words.
+ */
+export type CaseStudy = {
+  /** What was wrong, in the world rather than in the code. */
+  problem: string;
+  built: string;
+  /** What was specifically mine. */
+  role: string;
+  /** What came of it, including when that is "not much". */
+  result: string;
+  metric?: { value: string; label: string };
+};
+
 export type Project = {
   name: string;
   tag: string;
@@ -21,6 +39,7 @@ export type Project = {
   privateNote?: string;
   /** Featured projects lead the rail. */
   featured?: boolean;
+  caseStudy: CaseStudy;
 };
 
 export const PROJECTS: Project[] = [
@@ -32,6 +51,17 @@ export const PROJECTS: Project[] = [
       "A local-first voice agent that keeps the entire loop on device, from audio capture and speech-to-text through a planning loop over a local 8B model, tool dispatch, memory and speech. The architecture layers perception, a cognitive core, and four independent memory lanes behind a syscall-style boundary, with a governor supervising every turn.",
     stack: ["Python", "Ollama", "whisper.cpp", "SQLite / FTS5", "FastAPI"],
     privateNote: "Private while in progress, though I am happy to walk through the architecture.",
+    caseStudy: {
+      problem:
+        "Voice assistants are most useful exactly where you can least afford to trust them. Asking one about your calendar, your notes or your health means sending all of it to somebody else's servers.",
+      built:
+        "The whole loop on one machine: audio capture, speech to text through whisper.cpp, a planning loop over a local 8B model via Ollama, tool dispatch, memory, and speech back out. The architecture layers perception, a cognitive core and four independent memory lanes behind a syscall-style boundary, with a governor supervising every turn.",
+      role:
+        "All of it. The layer map, where the boundaries sit, splitting memory into independent lanes, and the governor that decides what a turn is allowed to do.",
+      result:
+        "It runs end to end with no cloud inference anywhere in the path, which was the whole point. Still in progress: what I am working on now is reliable inference and memory that survives a restart without accumulating junk.",
+      metric: { value: "4", label: "independent memory lanes behind one syscall boundary" },
+    },
   },
   {
     name: "EquiBirth AI",
@@ -41,6 +71,17 @@ export const PROJECTS: Project[] = [
       "A study of who bears the preterm-birth disparity in the United States, and whether it can be predicted from birth records, across roughly 25M CDC natality rows. The honest result is an AUC-ROC of 0.66, because the 0.91 baseline turned out to be data leakage, and a fairness audit found about 2.7x over-flagging of Black mothers.",
     stack: ["Python", "scikit-learn", "Streamlit", "Colab"],
     repo: "https://github.com/ParshvCrafts/EquiBirth_AI",
+    caseStudy: {
+      problem:
+        "Black mothers in the United States deliver preterm at roughly 12.3% against 7.5% for white mothers. Whether that gap is predictable from routine birth records, and whether a model that tried would be fair, are two different questions and both of them matter.",
+      built:
+        "A pipeline over about 25 million CDC natality records from 2018 to 2024, with data leakage treated as the central engineering problem rather than a footnote. An automated gate fails the build if a model trained on the barred at-delivery fields clears 0.55 AUC. The fairness audit is a bootstrap and a stratified permutation test with Benjamini-Hochberg correction.",
+      role:
+        "I designed the flow of models: the system design, which classifiers to use, and how data moved between them.",
+      result:
+        "Leakage was the whole game. At-delivery fields score 0.919 AUC and birthweight alone scores 0.884; excluding them turns a fraudulent 0.92 into an honest 0.657, which supports population-level diagnosis and not individual risk scoring. Calibration holds across race, under 0.005 ECE per group. The equity finding inverts the naive worry: the model is more sensitive for higher-risk groups, and the real cost shows up as 2.74x over-flagging of Black mothers, which is mechanical from the true prevalence gap.",
+      metric: { value: "0.92 to 0.66", label: "AUC, once the leak was closed" },
+    },
   },
   {
     name: "Pokémon AI Agent",
@@ -49,6 +90,39 @@ export const PROJECTS: Project[] = [
       "Deterministic models handle the numeric side of a battle, including damage, weather and win probability, while a mixture-of-experts layer picks the move. PokeAPI data is cached on first encounter, and across 1,000 simulations the system predicted wins 22% more accurately.",
     stack: ["Python", "scikit-learn", "pandas", "PokeAPI"],
     repo: "https://github.com/pierrea5atwit/nuzlockeSystem2",
+    caseStudy: {
+      problem:
+        "A language model asked to play a battle will guess at arithmetic it could simply compute, and it guesses worst exactly when the numbers are close.",
+      built:
+        "Deterministic models own everything numeric, including damage, weather and win probability, while a mixture-of-experts layer picks the move. PokeAPI data is cached on first encounter so a long run does not spend its time on the network.",
+      role:
+        "All of it, including the split between what gets computed and what gets chosen.",
+      result:
+        "Across 1,000 simulated battles it predicted wins 22% more accurately than the baseline. The lesson that carried into Apollo is that the model should be asked to decide, not to calculate.",
+      metric: { value: "+22%", label: "win prediction across 1,000 simulations" },
+    },
+  },
+  {
+    name: "Johto Soul Link",
+    tag: "Live tool",
+    blurb:
+      "A co-edited soul-link nuzlocke tracker for two players, with shared run state on Redis and a screen-watching classifier that reads the game text and fills the tracker itself.",
+    stack: ["TypeScript", "React", "Redis", "PokeAPI"],
+    // Live only, deliberately. Verified 2026-12-26: the app returns 200 but
+    // the repo behind it is zero bytes, so the source was never pushed. One
+    // real link beats a link that 404s.
+    live: "https://nuzlocke-tracker.vercel.app",
+    caseStudy: {
+      problem:
+        "A soul-link nuzlocke is two players bound by one shared set of rules. Tracking that by hand means somebody is always wrong about what is currently allowed.",
+      built:
+        "A co-edited tracker on Redis-backed shared state, so both players watch the same run update live. Rather than typing encounters in, a screen-watching classifier reads the on-screen game text and matches it against PokeAPI to fill the tracker itself.",
+      role:
+        "All of it, from the shared-state model to the screen-watch pipeline.",
+      result:
+        "It runs, and it is in use for an actual run rather than a demo. The piece I would point at is the perception path: watch the screen, classify the text, resolve it against real data.",
+      metric: { value: "live", label: "two players, one shared run state" },
+    },
   },
   {
     name: "InterviewAI Coach",
@@ -57,6 +131,16 @@ export const PROJECTS: Project[] = [
       "Record an interview answer in the browser and get it transcribed and scored, with recording that stops itself after five seconds of silence. Transcription runs server-side rather than through a third-party API.",
     stack: ["JavaScript", "faster-whisper", "Docker"],
     repo: "https://github.com/pierrea5atwit/Interview_Web_App",
+    caseStudy: {
+      problem:
+        "STAR answers only get better with reps, and reps need feedback. Mentoring peers gave me plenty of people to practise against and no way at all to practise alone.",
+      built:
+        "Record an answer in the browser and get it transcribed and scored, with recording that stops itself after five seconds of silence so you are not fighting the interface. Transcription runs server-side instead of going out to a third-party API.",
+      role:
+        "All of it, built out of what I had learned about what makes a practice answer land.",
+      result:
+        "A working prototype, which I presented to representatives from the co-op office. Nobody used it after that, and the honest version of this entry says so: it proved the flow, not the product.",
+    },
   },
   {
     name: "vGPU Under Load",
@@ -65,6 +149,17 @@ export const PROJECTS: Project[] = [
       "An investigation into why rented NVIDIA vGPU instances that advertise identical capacity can vary by as much as 30% in runtime, simulating machine-learning training over a vGPU connection and measuring it with NVML and CuPy.",
     stack: ["Python", "CuPy", "NVML", "pytest"],
     repo: "https://github.com/pierrea5atwit/CloudResearchProject",
+    caseStudy: {
+      problem:
+        "If rented virtual GPU time performed like a physical server GPU, nobody would buy the hardware. Whether it actually does is a question you can only answer by measuring it.",
+      built:
+        "A simulated machine-learning training workload driven across a virtual GPU connection and instrumented with NVML and CuPy, run against instances sold as having identical capacity.",
+      role:
+        "The research framing and the measurement.",
+      result:
+        "Runtime varied by as much as 30% between instances advertised as the same, and physical compute beat virtual. I did not finish the project, so this is a measured direction rather than a settled answer, and I would want a larger sample before anyone planned a budget around it.",
+      metric: { value: "30%", label: "runtime spread across supposedly identical instances" },
+    },
   },
   {
     name: "Water Quality Classifier",
@@ -73,6 +168,16 @@ export const PROJECTS: Project[] = [
       "A random-forest model that scores water quality and returns a confidence score alongside recommendations aimed at the most pressing problem areas.",
     stack: ["Python", "scikit-learn"],
     repo: "https://github.com/pierrea5atwit/waterQuality",
+    caseStudy: {
+      problem:
+        "A 2025 hackathon on digital agriculture. A grower does not need to know what is in a water sample, they need to know whether they can use it.",
+      built:
+        "A random-forest scorer over water quality and filter statistics that returns a confidence score next to recommendations aimed at whichever problem area is most pressing.",
+      role:
+        "On a team, I worked on the scorer: what it should output, and why a confidence number was more useful to a grower than a verdict.",
+      result:
+        "This was my first Python project and my first machine learning of any kind. It is on this list because it is where all of the above started, not because the model is good.",
+    },
   },
   {
     name: "FSH",
@@ -81,6 +186,16 @@ export const PROJECTS: Project[] = [
       "A POSIX shell written in C, handling process execution through fork() and execvp(), command tokenization, and status monitoring with waitpid().",
     stack: ["C"],
     repo: "https://github.com/pierrea5atwit/ShellPrgm",
+    caseStudy: {
+      problem:
+        "A shell is the tool you use most and understand least. Mine was a black box that turned text into processes somehow.",
+      built:
+        "A POSIX shell in C. It tokenizes a command line, forks, calls execvp on the parsed command, and the parent waits and surfaces the child's exit status.",
+      role:
+        "All of it, as coursework.",
+      result:
+        "The operating-systems vocabulary stopped being vocabulary. Processes, the exec family and exit codes are things I have implemented rather than read about, which is why Apollo's own syscall boundary made sense to me later.",
+    },
   },
 ];
 
