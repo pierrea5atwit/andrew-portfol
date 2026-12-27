@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useReveal } from "./useReveal";
 import {
   RESUME,
   RESUME_KINDS,
@@ -8,6 +9,12 @@ import {
 
 type Filter = ResumeKind | "all";
 
+/* No scroll-reveal on individual entries, deliberately. The filter remounts
+   the whole list on every click, so hiding each entry and waiting for an
+   observer or a measurement races the reflow: the list flashed blank on some
+   filter changes and not others. A reveal belongs to a section you scroll past
+   once, not to a list that re-renders under the reader's hands. The section
+   below still reveals as a block. */
 function Entry({ e, showKind }: { e: ResumeEntry; showKind: boolean }) {
   return (
     <li className="entry">
@@ -86,7 +93,7 @@ export default function Resume() {
   );
 
   return (
-    <section aria-labelledby="resume">
+    <section aria-labelledby="resume" ref={useReveal<HTMLElement>()}>
       <div className="resume__head">
         <h2 id="resume">resume</h2>
       </div>

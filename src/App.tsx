@@ -3,6 +3,7 @@ import CaseStudyDialog from "./CaseStudyDialog";
 import ProjectCard from "./ProjectCard";
 import Globe from "./Globe";
 import Loader from "./Loader";
+import { useReveal } from "./useReveal";
 import ThemeToggle from "./ThemeToggle";
 import { useTheme } from "./useTheme";
 import Resume from "./Resume";
@@ -13,6 +14,9 @@ export default function App() {
 
   // The open case study. null means closed; the globe throttles while it is
   // set, which is what pays for the backdrop blur.
+  const revealWork = useReveal<HTMLElement>();
+  const revealFooter = useReveal<HTMLElement>();
+
   const [study, setStudy] = useState<Project | null>(null);
   // Which card opened it, so focus can go back where it came from.
   const opener = useRef<HTMLElement | null>(null);
@@ -97,7 +101,7 @@ export default function App() {
           </p>
         </header>
 
-        <section className="work" aria-labelledby="work">
+        <section className="work" aria-labelledby="work" ref={revealWork}>
           <div className="wrap work__head">
             <h2 id="work">selected work</h2>
             <p className="rail__hint" aria-hidden="true">
@@ -131,7 +135,7 @@ export default function App() {
           <div className="wrap">
             <Resume />
 
-            <footer>
+            <footer ref={revealFooter}>
               <p>
                 B.S. Computer Science, minor in Data Science and Applied Math,
                 expected Dec. 2027.

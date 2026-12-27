@@ -933,3 +933,28 @@ footer p::before {
     font-size: 1.25rem;
   }
 }
+
+/* ---------- scroll reveal ---------- */
+
+/* The hidden state is opt-in: the .reveal class is only added by script, and
+   only when motion is welcome. So the CSS default is fully visible, which
+   means no-JS and reduced-motion both get a readable page with no work. */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 420ms ease-out, transform 420ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
