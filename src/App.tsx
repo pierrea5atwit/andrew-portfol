@@ -1,14 +1,32 @@
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
+import CaseStudyDialog from "./CaseStudyDialog";
 import ProjectCard from "./ProjectCard";
 import Globe from "./Globe";
 import Loader from "./Loader";
 import ThemeToggle from "./ThemeToggle";
 import { useTheme } from "./useTheme";
 import Resume from "./Resume";
-import { PROJECTS, LINKS } from "./data";
+import { PROJECTS, LINKS, type Project } from "./data";
 
 export default function App() {
   const [theme, toggleTheme] = useTheme();
+
+  // The open case study. null means closed; the globe throttles while it is
+  // set, which is what pays for the backdrop blur.
+  const [study, setStudy] = useState<Project | null>(null);
+  // Which card opened it, so focus can go back where it came from.
+  const opener = useRef<HTMLElement | null>(null);
+
+  const open = useCallback((p: Project) => {
+    opener.current = document.activeElement as HTMLElement | null;
+    setStudy(p);
+  }, []);
+
+  const close = useCallback(() => {
+    setStudy(null);
+    opener.current?.focus();
+    opener.current = null;
+  }, []);
 
   // One promise, created on the first render and never replaced, that the
   // canvas resolves when it has painted and the curtain waits on.
@@ -30,7 +48,11 @@ export default function App() {
   return (
     <>
       <Loader firstFrame={firstFrame.current.promise} />
-      <Globe theme={theme} onFirstFrame={firstFrame.current.resolve} />
+      <Globe
+        theme={theme}
+        onFirstFrame={firstFrame.current.resolve}
+        throttled={study !== null}
+      />
       <ThemeToggle theme={theme} onToggle={toggleTheme} />
       <a className="skip" href="#main">
         Skip to content
@@ -92,7 +114,7 @@ export default function App() {
             tabIndex={0}
           >
             {ordered.map((p, i) => (
-              <ProjectCard key={p.name} p={p} i={i} />
+              <ProjectCard key={p.name} p={p} i={i} onOpen={open} />
             ))}
           </div>
 
@@ -124,6 +146,7 @@ export default function App() {
           </div>
         </div>
       </div>
+      <CaseStudyDialog project={study} onClose={close} />
     </>
   );
 }

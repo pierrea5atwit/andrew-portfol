@@ -56,17 +56,22 @@ function readPalette() {
 
 export type GlobeProps = {
   theme?: string;
+  /** Drop to a crawl: something is covering the globe and the reader is
+   *  reading, not watching. This is what buys the overlay its blur. */
+  throttled?: boolean;
   /** Fired once, after the first frame is on screen. The loader waits on it,
    *  so it must also fire on the paths that never reach the loop: reduced
    *  motion, and a canvas that hands back no 2D context. */
   onFirstFrame?: () => void;
 };
 
-export default function Globe({ theme, onFirstFrame }: GlobeProps) {
+export default function Globe({ theme, onFirstFrame, throttled }: GlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const palette = useRef(readPalette());
   const firstFrame = useRef(onFirstFrame);
   firstFrame.current = onFirstFrame;
+  const slow = useRef(false);
+  slow.current = throttled === true;
 
   // Re-read on a theme change only. The canvas effect below keeps empty deps,
   // so it never re-runs: remounting it would reseed the gecko and the walk
@@ -276,7 +281,14 @@ export default function Globe({ theme, onFirstFrame }: GlobeProps) {
     let raf = 0;
     let prev = performance.now();
 
+    // ~12fps while something is over the globe.
+    const THROTTLE_MS = 80;
+
     const tick = (now: number) => {
+      if (slow.current && now - prev < THROTTLE_MS) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       // Clamp dt so a backgrounded tab does not resume with one enormous step.
       const dt = Math.min((now - prev) / 1000, 0.05);
       prev = now;

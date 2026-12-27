@@ -718,3 +718,191 @@ footer p::before {
     display: none;
   }
 }
+
+/* ---------- card: the pressable body ---------- */
+
+/* The card is an <article>; this is the button filling it. Resets everything
+   a button brings so the card still looks like a card. */
+.card__open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: inherit;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.card__more {
+  margin-top: auto;
+  font-size: 0.74rem;
+  color: var(--accent);
+  opacity: 0.75;
+}
+
+.card__more::after {
+  content: "\2192";
+  margin-left: 0.35rem;
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card__more::after {
+    transition: transform 160ms ease;
+  }
+  .card:hover .card__more::after {
+    transform: translateX(3px);
+  }
+}
+
+/* ---------- case study dialog ---------- */
+
+.study {
+  width: min(640px, 100%);
+  max-height: 86vh;
+  padding: 0;
+  color: var(--fg);
+  background: transparent;
+  border: 0;
+  overflow: hidden;
+}
+
+/* The one place a real blur earns its cost: the globe is still turning behind
+   it, throttled to ~12fps because you are reading rather than watching. */
+.study::backdrop {
+  background: rgba(2, 6, 4, 0.52);
+  backdrop-filter: blur(14px);
+  /* ::backdrop is not matched by `body *`, so without this it snaps to the
+     new theme while the panel in front of it is still fading, and for 220ms
+     the layers disagree. */
+  transition: background-color 220ms ease;
+}
+
+:root[data-theme="light"] .study::backdrop {
+  background: rgba(228, 236, 229, 0.55);
+}
+
+.study__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-height: 86vh;
+  padding: 1.4rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface2);
+  border: 1px solid var(--border-hi);
+  border-radius: 12px;
+  box-shadow: var(--glow);
+}
+
+.study h3 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.study__close {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  width: 2rem;
+  height: 2rem;
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.study__close:hover {
+  color: var(--accent);
+  border-color: var(--border-hi);
+}
+
+.study__metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 7px 7px 0;
+}
+
+.study__metric b {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+.study__metric span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.study__beats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.study__beats dt {
+  margin-bottom: 0.25rem;
+  font-size: 0.74rem;
+  color: var(--accent);
+}
+
+.study__beats dt::before {
+  content: "$ ";
+  color: var(--dim);
+}
+
+.study__beats dd {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .study[open] .study__panel {
+    animation: study-in 180ms ease-out;
+  }
+  @keyframes study-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study[open] .study__panel {
+    animation: study-fade 120ms linear;
+  }
+  @keyframes study-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@media (max-width: 520px) {
+  .study__panel {
+    padding: 1.1rem;
+  }
+  .study__metric b {
+    font-size: 1.25rem;
+  }
+}
