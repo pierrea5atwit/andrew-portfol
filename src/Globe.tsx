@@ -46,7 +46,9 @@ import { buildMeridians, buildNodes, buildRings } from "./globe/geometry";
  *  sync with the CSS tokens. */
 function readPalette() {
   const css = getComputedStyle(document.documentElement);
-  const accent = hexToRgb(css.getPropertyValue("--accent"), [110, 231, 135]);
+  // Fallbacks match the dark palette, for the case where the custom
+  // properties have not resolved yet.
+  const accent = hexToRgb(css.getPropertyValue("--accent"), [53, 255, 138]);
   return {
     accent,
     dim: hexToRgb(css.getPropertyValue("--dim"), [78, 106, 91]),
@@ -68,6 +70,10 @@ export type GlobeProps = {
 export default function Globe({ theme, onFirstFrame, throttled }: GlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const palette = useRef(readPalette());
+  /** Set by the canvas effect. Under reduced motion there is no loop, so a
+   *  theme change has nothing to pick the new palette up: without this the
+   *  still frame keeps the old theme's wireframe over the new background. */
+  const redraw = useRef<(() => void) | null>(null);
   const firstFrame = useRef(onFirstFrame);
   firstFrame.current = onFirstFrame;
   const slow = useRef(false);
@@ -78,6 +84,7 @@ export default function Globe({ theme, onFirstFrame, throttled }: GlobeProps) {
   // would visibly jump.
   useEffect(() => {
     palette.current = readPalette();
+    redraw.current?.();
   }, [theme]);
 
   useEffect(() => {
@@ -258,6 +265,13 @@ export default function Globe({ theme, onFirstFrame, throttled }: GlobeProps) {
       };
     }
 
+    // Repaint on demand. The theme effect calls this; under reduced motion it
+    // is the only thing that ever will.
+    redraw.current = () => {
+      cy = globeY();
+      draw(globeAlpha());
+    };
+
     if (reduced) {
       // Decorative motion is opt-out at the OS level. Render one still frame
       // so the page keeps its backdrop, then stop for good.
@@ -272,7 +286,8 @@ export default function Globe({ theme, onFirstFrame, throttled }: GlobeProps) {
       window.addEventListener("scroll", onResizeStatic, { passive: true });
       window.removeEventListener("pointermove", onPointerMove);
       return () => {
-        layoutObserver.disconnect();
+        redraw.current = null;
+      layoutObserver.disconnect();
         window.removeEventListener("resize", onResizeStatic);
         window.removeEventListener("scroll", onResizeStatic);
       };
@@ -330,6 +345,7 @@ export default function Globe({ theme, onFirstFrame, throttled }: GlobeProps) {
 
     return () => {
       cancelAnimationFrame(raf);
+      redraw.current = null;
       layoutObserver.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", onResize);

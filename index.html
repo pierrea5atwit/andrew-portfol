@@ -3,8 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#080c0a" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#050806"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#eef3ee"
+    />
     <title>Andrew Pierre - Portfolio &amp; Testing Ground</title>
     <!-- The whole page is set in this face. Without a preload the browser only
          discovers it after the CSS parses, so text flashes in the fallback and
@@ -75,7 +84,21 @@
         }
       }
     </style>
+    <noscript><style>#boot{display:none}</style></noscript>
     <div id="boot" data-phase="hold"><div id="boot-wipe"></div></div>
+    <script>
+      // Last resort, and deliberately outside React. The curtain is painted
+      // by HTML and taken down by JS, so anything that stops the app from
+      // mounting - a chunk that 404s, a syntax error in an older engine, a
+      // throw in any child effect, which unmounts the loader and clears its
+      // own ceiling - would otherwise leave a permanently white page with
+      // nothing on it. Longer than the loader's own 2s ceiling so it only
+      // ever fires when that one did not.
+      setTimeout(function () {
+        var b = document.getElementById("boot");
+        if (b) b.remove();
+      }, 6000);
+    </script>
     <!-- Set the theme before first paint, so the page never flashes the wrong
          one. The whole body is wrapped: this runs ahead of React, so an
          uncaught throw here takes the page down, not just the theme. Safari in

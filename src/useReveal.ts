@@ -39,7 +39,8 @@ function sweep() {
   const limit = window.innerHeight * 0.92;
   for (const el of stillHidden()) {
     const r = el.getBoundingClientRect();
-    if (r.top < limit && r.bottom > 0) {
+    // Same reasoning as above: at or past the fold line counts as seen.
+    if (r.top < limit) {
       el.classList.add("is-in");
       observer?.unobserve(el);
     }
@@ -113,8 +114,12 @@ export function useReveal<T extends HTMLElement>() {
     // resume filters honest, since re-filtering remounts every entry and
     // hiding them first would blank the list for as long as it took the
     // observer to answer.
+    // Already on screen, or already scrolled past: either way there is
+    // nothing to reveal. Requiring r.bottom > 0 here would hide anything
+    // above the viewport, which is what a reload with a restored scroll
+    // position hands you, and the sweep below could not recover it.
     const r = node.getBoundingClientRect();
-    if (r.top < window.innerHeight && r.bottom > 0) return;
+    if (r.top < window.innerHeight) return;
 
     node.classList.add("reveal");
     io.observe(node);

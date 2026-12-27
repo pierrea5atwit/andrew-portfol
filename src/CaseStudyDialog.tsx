@@ -31,8 +31,27 @@ export default function CaseStudyDialog({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (project && !el.open) el.showModal();
+
+    if (project && !el.open) {
+      // Safari before 15.4 and older Firefox have <dialog> without showModal.
+      // Unguarded, the TypeError escapes an effect with no error boundary
+      // above it and React unmounts the whole tree, so one click on a card
+      // blanks the entire site. Degrade to a non-modal open instead: no focus
+      // trap and no Esc, but the case study is readable and closable.
+      if (typeof el.showModal === "function") el.showModal();
+      else el.setAttribute("open", "");
+    }
     if (!project && el.open) el.close();
+
+    // A modal <dialog> makes the document inert but does not stop it
+    // scrolling, and with max-height 86vh there is backdrop gutter above and
+    // below the panel that a thumb or a wheel lands on easily.
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    if (project) root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = previous;
+    };
   }, [project]);
 
   // `close` fires for Esc and for the backdrop-dismiss path alike, so the
