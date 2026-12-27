@@ -18,6 +18,34 @@ import {
   v3,
   type V3,
 } from "./sphere";
+import {
+  easeOut,
+  hexToRgb,
+  IDLE_AFTER,
+  KNEE_PUSH,
+  LATITUDES,
+  LEG_FORWARD,
+  LEG_REACH,
+  LEGS,
+  lerp,
+  LINK,
+  MAX_SPEED,
+  MAX_TURN,
+  MERIDIAN_SEGMENTS,
+  MERIDIANS,
+  NODE_COUNT,
+  REF_R,
+  rgba,
+  RING_SEGMENTS,
+  SEGMENTS,
+  SPIN_RATE,
+  STEP_SPEED,
+  STEP_TRIGGER,
+  TILT,
+  WANDER_EVERY,
+  WIDTHS,
+  type Proj,
+} from "./globe/constants";
 
 /**
  * A hollow wireframe globe with a gecko walking on it.
@@ -35,64 +63,6 @@ import {
  *
  * One canvas, one rAF, no 3D library.
  */
-
-/* ---------- globe geometry ---------- */
-
-const TILT = -0.34; // radians; a fixed axial lean so the poles are visible
-const SPIN_RATE = 0.058; // rad/s — a full turn takes just under two minutes
-const LATITUDES = [-66, -44, -22, 0, 22, 44, 66].map((d) => (d * Math.PI) / 180);
-const MERIDIANS = 12;
-const RING_SEGMENTS = 72;
-const MERIDIAN_SEGMENTS = 48;
-const NODE_COUNT = 44;
-
-/* ---------- gecko ---------- */
-
-/** All gecko dimensions are angles, derived once from a reference radius, so
- *  the creature keeps its proportions at any globe size. */
-const REF_R = 380;
-/** Sizes the whole creature against the globe. At 1 the proportions match the
- *  old flat gecko exactly, which turned out to read as a smudge at globe
- *  scale — the legs were too small to see. */
-const GECKO = 1.5;
-const SEGMENTS = 16;
-const LINK = 0.037 * GECKO; // radians between spine nodes
-const WIDTHS = [7, 8, 10, 9, 8, 7.5, 7, 6.4, 5.8, 5, 4.2, 3.4, 2.7, 2, 1.4, 0.8].map(
-  (w) => (w / REF_R) * GECKO
-);
-const LEGS = [
-  { node: 3, side: 1 },
-  { node: 3, side: -1 },
-  { node: 8, side: 1 },
-  { node: 8, side: -1 },
-];
-const LEG_REACH = (26 / REF_R) * GECKO;
-const LEG_FORWARD = (6 / REF_R) * GECKO;
-const KNEE_PUSH = (7 / REF_R) * GECKO;
-const STEP_TRIGGER = (30 / REF_R) * GECKO;
-const STEP_SPEED = 0.35;
-const MAX_TURN = 3.2; // rad/s of heading change
-const MAX_SPEED = 0.62; // rad/s along the surface
-
-/** After this long without pointer movement the gecko wanders on its own. */
-const IDLE_AFTER = 4000;
-const WANDER_EVERY = 5200;
-
-type Proj = { sx: number; sy: number; z: number };
-
-function hexToRgb(hex: string, fallback: [number, number, number]) {
-  const h = hex.replace("#", "").trim();
-  if (h.length !== 6) return fallback;
-  const n = Number.parseInt(h, 16);
-  if (Number.isNaN(n)) return fallback;
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255] as [number, number, number];
-}
-
-const rgba = (c: [number, number, number], a: number) =>
-  `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 export default function Globe() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -435,6 +405,25 @@ export default function Globe() {
       }
     });
     layoutObserver.observe(document.body);
+
+    // Dev-only handle. The canvas has no other seam: everything here lives in
+    // this closure, so a refactor of it cannot be verified from outside without
+    // one. Stripped from the production bundle by the `import.meta.env.DEV`
+    // guard, which Vite resolves to `false` and then dead-code-eliminates.
+    if (import.meta.env.DEV) {
+      (window as unknown as { __globe: unknown }).__globe = {
+        /** Pin the spin so projections and screenshots are reproducible. */
+        freeze(s: number) {
+          spin = s;
+          cy = globeY();
+          draw(globeAlpha());
+        },
+        project: (p: V3) => project(p),
+        view: () => ({ cx, cy, R, spin }),
+        spine: () => spine.map((p) => ({ x: p.x, y: p.y, z: p.z })),
+        feet: () => feet.map((p) => ({ x: p.x, y: p.y, z: p.z })),
+      };
+    }
 
     if (reduced) {
       // Decorative motion is opt-out at the OS level. Render one still frame
