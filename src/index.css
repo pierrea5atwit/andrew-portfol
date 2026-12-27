@@ -581,7 +581,7 @@ h2::before {
 }
 
 .entry__links a::before {
-  content: "92 a0";
+  content: "\2192\00a0";
   color: var(--dim);
 }
 
