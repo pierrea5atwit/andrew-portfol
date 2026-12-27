@@ -39,6 +39,7 @@
   --accent: #35ff8a;
   --amber: #e0ab45;
   --glow: 0 0 24px rgba(53, 255, 138, 0.18);
+  --shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.95);
 
   color-scheme: dark;
 }
@@ -56,6 +57,7 @@
   --accent: #0c7d3c;
   --amber: #8a5a10;
   --glow: 0 0 24px rgba(12, 125, 60, 0.14);
+  --shadow: 0 18px 38px -26px rgba(12, 42, 25, 0.45);
 
   color-scheme: light;
 }
@@ -212,7 +214,7 @@ h1 {
 
 .links a {
   border: 1px solid var(--border-hi);
-  background: rgba(13, 19, 16, 0.72);
+  background: var(--surface);
   backdrop-filter: blur(4px);
   padding: 0.4rem 0.9rem;
   font-size: 0.82rem;
@@ -323,10 +325,10 @@ h2::before {
   display: flex;
   flex-direction: column;
   padding: 1.1rem 1.15rem 1.15rem;
-  background: rgba(13, 19, 16, 0.8);
+  background: var(--surface);
   backdrop-filter: blur(7px);
   border: 1px solid var(--border-hi);
-  box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.95);
+  box-shadow: var(--shadow);
   animation: float 7.5s ease-in-out infinite;
   animation-delay: calc(var(--i, 0) * -0.85s);
   transition: border-color 0.15s linear, background 0.15s linear;
@@ -344,7 +346,23 @@ h2::before {
 .card:focus-within {
   animation-play-state: paused;
   border-color: var(--accent);
-  background: rgba(17, 26, 21, 0.92);
+  background: var(--surface2);
+  box-shadow: var(--shadow), var(--glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover,
+  .card:focus-within {
+    transform: translateY(-2px);
+  }
+  .card h3::before {
+    display: inline-block;
+    transition: transform 160ms ease;
+  }
+  .card:hover h3::before,
+  .card:focus-within h3::before {
+    transform: translateX(2px);
+  }
 }
 
 .card--featured {
@@ -458,10 +476,19 @@ h2::before {
 
 /* Opaque and full-bleed, so the globe is genuinely behind you once you are
    past it rather than showing through the page. */
+/* Below here the backdrop is static, so blurring it would cost a GPU
+   composite every frame and reveal nothing. Layered gradients and a hairline
+   top border catching the light read the same and cost nothing. */
 .ground {
   position: relative;
-  background: var(--bg);
-  border-top: 1px solid var(--border);
+  background: linear-gradient(
+      to bottom,
+      var(--surface) 0,
+      transparent 320px
+    ),
+    var(--bg);
+  border-top: 1px solid var(--border-hi);
+  box-shadow: inset 0 1px 0 var(--border-hi);
   padding-bottom: 4rem;
 }
 
