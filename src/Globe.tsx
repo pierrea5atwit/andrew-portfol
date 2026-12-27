@@ -42,8 +42,28 @@ import { buildMeridians, buildNodes, buildRings } from "./globe/geometry";
  * One canvas, one rAF, no 3D library.
  */
 
-export default function Globe() {
+/** Read the palette off the stylesheet so the canvas can never drift out of
+ *  sync with the CSS tokens. */
+function readPalette() {
+  const css = getComputedStyle(document.documentElement);
+  const accent = hexToRgb(css.getPropertyValue("--accent"), [110, 231, 135]);
+  return {
+    accent,
+    dim: hexToRgb(css.getPropertyValue("--dim"), [78, 106, 91]),
+    body: accent,
+  };
+}
+
+export default function Globe({ theme }: { theme?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const palette = useRef(readPalette());
+
+  // Re-read on a theme change only. The canvas effect below keeps empty deps,
+  // so it never re-runs: remounting it would reseed the gecko and the walk
+  // would visibly jump.
+  useEffect(() => {
+    palette.current = readPalette();
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -53,12 +73,7 @@ export default function Globe() {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Read the palette off the stylesheet so the canvas can never drift out of
-    // sync with the CSS tokens.
-    const css = getComputedStyle(document.documentElement);
-    const ACCENT = hexToRgb(css.getPropertyValue("--accent"), [110, 231, 135]);
-    const DIM = hexToRgb(css.getPropertyValue("--dim"), [78, 106, 91]);
-    const BODY = hexToRgb(css.getPropertyValue("--accent"), [110, 231, 135]);
+
 
     /* ---------- static geometry, built once ---------- */
 
@@ -160,7 +175,7 @@ export default function Globe() {
     /* ---------- drawing ---------- */
 
     /** Everything the renderer needs about where the globe is right now. */
-    const view = (): View => ({ ctx, cx, cy, R, spin, accent: ACCENT, dim: DIM, body: BODY });
+    const view = (): View => ({ ctx, cx, cy, R, spin, ...palette.current });
 
     const project = (p: V3): Proj => projectTo(p, view());
 

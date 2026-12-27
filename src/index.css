@@ -9,17 +9,6 @@
 }
 
 :root {
-  --bg: #080c0a;
-  --surface: #0d1310;
-  --surface2: #111a15;
-  --border: #1c2b23;
-  --border-hi: #2d493b;
-  --fg: #cfe8d8;
-  --muted: #7d9a89;
-  --dim: #4e6a5b;
-  --accent: #6ee787;
-  --amber: #d9a441;
-
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
     "Liberation Mono", monospace;
   --gutter: 1.5rem;
@@ -27,7 +16,64 @@
 
   font-family: var(--mono);
   font-size: 15px;
+}
+
+/* Two authored palettes, not one inverted. Every token has a value in both:
+   the canvas paints with --accent and --dim, so a token missing here leaves
+   the wireframe invisible rather than merely off-colour.
+
+   --dim is decorative only, in both themes. It is the far-hemisphere wireframe
+   and the underline colour, and at 2.3:1 on light it must never carry
+   text. Everything that does carry text (--fg, --muted, --accent) clears 4.5:1
+   against its own --bg. */
+:root[data-theme="dark"] {
+  --bg: #050806;
+  --surface: rgba(16, 28, 21, 0.55);
+  --surface2: rgba(22, 38, 29, 0.72);
+  --border: rgba(53, 255, 138, 0.14);
+  --border-hi: rgba(53, 255, 138, 0.34);
+  --fg: #d8f5e2;
+  --muted: #8fb3a0;
+  --dim: #4e6a5b;
+  --faint: #6d8a79;
+  --accent: #35ff8a;
+  --amber: #e0ab45;
+  --glow: 0 0 24px rgba(53, 255, 138, 0.18);
+
   color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #eef3ee;
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface2: rgba(255, 255, 255, 0.8);
+  --border: rgba(12, 125, 60, 0.2);
+  --border-hi: rgba(12, 125, 60, 0.38);
+  --fg: #0c1710;
+  --muted: #41604e;
+  --dim: #8aa795;
+  --faint: #55735f;
+  --accent: #0c7d3c;
+  --amber: #8a5a10;
+  --glow: 0 0 24px rgba(12, 125, 60, 0.14);
+
+  color-scheme: light;
+}
+
+/* Only the three properties that actually differ between themes. Transitioning
+   `all` is what makes a theme switch feel cheap: it drags transforms, shadows
+   and the card float along with it. */
+body,
+body * {
+  transition: background-color 220ms ease, color 220ms ease,
+    border-color 220ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body * {
+    transition: none;
+  }
 }
 
 * {
@@ -105,7 +151,7 @@ a:hover {
 }
 
 .eyebrow {
-  color: var(--dim);
+  color: var(--faint);
   font-size: 0.78rem;
   margin: 0 0 1.25rem;
 }
@@ -185,7 +231,7 @@ h1 {
 }
 
 .hint {
-  color: var(--dim);
+  color: var(--faint);
   font-size: 0.78rem;
   margin: 1.75rem 0 0;
 }
@@ -228,7 +274,7 @@ h2::before {
 
 .rail__hint {
   margin: 0;
-  color: var(--dim);
+  color: var(--faint);
   font-size: 0.72rem;
   white-space: nowrap;
 }
@@ -309,7 +355,7 @@ h2::before {
   align-self: flex-start;
   font-size: 0.68rem;
   letter-spacing: 0.04em;
-  color: var(--dim);
+  color: var(--faint);
   text-transform: lowercase;
 }
 
@@ -347,7 +393,7 @@ h2::before {
   margin: 1rem 0 0;
   padding: 0;
   font-size: 0.68rem;
-  color: var(--dim);
+  color: var(--faint);
 }
 
 .stack li + li::before {
@@ -519,7 +565,7 @@ h2::before {
 
 .entry__meta {
   margin: 0;
-  color: var(--dim);
+  color: var(--faint);
   font-size: 0.73rem;
   white-space: nowrap;
 }
@@ -590,7 +636,7 @@ h2::before {
 }
 
 .at {
-  color: var(--dim);
+  color: var(--faint);
   font-weight: 400;
 }
 
@@ -598,7 +644,7 @@ h2::before {
 
 footer {
   margin-top: 3.5rem;
-  color: var(--dim);
+  color: var(--faint);
   font-size: 0.75rem;
   line-height: 1.75;
 }
@@ -631,5 +677,44 @@ footer p::before {
   }
   .rail {
     scroll-snap-type: none;
+  }
+}
+
+/* ---------- theme toggle ---------- */
+
+/* Fixed, so it survives the hero scrolling away. Above the canvas, below the
+   dialog: the dialog is in the top layer and outranks any z-index anyway. */
+.theme {
+  position: fixed;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  backdrop-filter: blur(7px);
+}
+
+.theme:hover {
+  color: var(--accent);
+  border-color: var(--border-hi);
+}
+
+.theme__text {
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 520px) {
+  /* The word is redundant next to the glyph once space is tight. */
+  .theme__text {
+    display: none;
   }
 }

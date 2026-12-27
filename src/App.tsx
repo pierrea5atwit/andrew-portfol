@@ -1,4 +1,6 @@
 import Globe from "./Globe";
+import ThemeToggle from "./ThemeToggle";
+import { useTheme } from "./useTheme";
 import Resume from "./Resume";
 import { PROJECTS, LINKS, type Project } from "./data";
 
@@ -37,6 +39,8 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
 }
 
 export default function App() {
+  const [theme, toggleTheme] = useTheme();
+
   // Featured first, then the rest, in one rail.
   const ordered = [
     ...PROJECTS.filter((p) => p.featured),
@@ -45,7 +49,8 @@ export default function App() {
 
   return (
     <>
-      <Globe />
+      <Globe theme={theme} />
+      <ThemeToggle theme={theme} onToggle={toggleTheme} />
       <a className="skip" href="#main">
         Skip to content
       </a>
