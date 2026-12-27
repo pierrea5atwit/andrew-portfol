@@ -1,12 +1,9 @@
 import { useEffect, useRef } from "react";
 import {
   advance,
-  angleBetween,
   anyTangent,
   clamp,
-  constrain,
   cross,
-  dot,
   fromLatLon,
   norm,
   rotate,
@@ -22,24 +19,18 @@ import {
   hexToRgb,
   IDLE_AFTER,
   KNEE_PUSH,
-  LEG_FORWARD,
-  LEG_REACH,
   LEGS,
   lerp,
-  LINK,
-  MAX_SPEED,
-  MAX_TURN,
   REF_R,
   rgba,
   SEGMENTS,
   SPIN_RATE,
-  STEP_SPEED,
-  STEP_TRIGGER,
   TILT,
   WANDER_EVERY,
   WIDTHS,
   type Proj,
 } from "./globe/constants";
+import { createGecko } from "./globe/gecko";
 import { buildMeridians, buildNodes, buildRings } from "./globe/geometry";
 
 /**
@@ -83,33 +74,10 @@ export default function Globe() {
     const meridians = buildMeridians();
     const nodes = buildNodes();
 
-    /* ---------- gecko state ---------- */
+    /* ---------- gecko ---------- */
 
-    const spine: V3[] = [];
-    let heading: V3 = v3(0, 0, 0);
-    const feet: V3[] = [];
-
-    const seedGecko = () => {
-      const start = norm(v3(0.15, 0.25, 1));
-      let p = start;
-      let dir = anyTangent(start);
-      spine.length = 0;
-      spine.push(p);
-      for (let i = 1; i < SEGMENTS; i++) {
-        const back = advance(p, scale(dir, -1), LINK);
-        p = back.p;
-        spine.push(p);
-      }
-      heading = tangentToward(spine[0], spine[1])
-        ? scale(tangentToward(spine[0], spine[1])!, -1)
-        : anyTangent(spine[0]);
-      feet.length = 0;
-      LEGS.forEach((leg) => {
-        const n = spine[leg.node];
-        feet.push(norm(advance(n, anyTangent(n), LEG_REACH).p));
-      });
-    };
-    seedGecko();
+    const gecko = createGecko();
+    const { spine, feet } = gecko;
 
     /* ---------- viewport / scroll ---------- */
 
@@ -447,54 +415,7 @@ export default function Globe() {
         target = wanderTarget;
       }
 
-      // Steer the heading toward the great circle to the target, then walk it.
-      const want = tangentToward(spine[0], target);
-      if (want) {
-        const turn = Math.min(1, MAX_TURN * dt);
-        const blended = norm({
-          x: heading.x + (want.x - heading.x) * turn,
-          y: heading.y + (want.y - heading.y) * turn,
-          z: heading.z + (want.z - heading.z) * turn,
-        });
-        heading = norm(sub(blended, scale(spine[0], dot(blended, spine[0]))));
-      }
-      const gap = angleBetween(spine[0], target);
-      if (gap > 0.012) {
-        const step = Math.min(MAX_SPEED * dt, gap);
-        const moved = advance(spine[0], heading, step);
-        spine[0] = moved.p;
-        heading = moved.dir;
-      }
-
-      // Follow-the-leader: every node sits exactly LINK from the one ahead.
-      for (let i = 1; i < SEGMENTS; i++) {
-        spine[i] = constrain(spine[i - 1], spine[i], LINK);
-      }
-
-      // Foot IK: a foot stays planted until its hip drags too far away.
-      LEGS.forEach((leg, i) => {
-        const node = spine[leg.node];
-        const ahead = spine[Math.max(0, leg.node - 1)];
-        const fwd = tangentToward(node, ahead) ?? anyTangent(node);
-        const lat = norm(cross(node, fwd));
-        const rest = norm(
-          advance(
-            advance(node, scale(lat, leg.side), LEG_REACH).p,
-            fwd,
-            LEG_FORWARD
-          ).p
-        );
-        if (angleBetween(feet[i], rest) > STEP_TRIGGER) {
-          const t = tangentToward(feet[i], rest);
-          if (t) {
-            feet[i] = advance(
-              feet[i],
-              t,
-              angleBetween(feet[i], rest) * STEP_SPEED
-            ).p;
-          }
-        }
-      });
+      gecko.step(dt, target);
 
       draw(globeAlpha());
       raf = requestAnimationFrame(tick);
