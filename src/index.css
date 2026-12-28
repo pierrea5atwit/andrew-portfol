@@ -327,7 +327,10 @@ h2::before {
      this. It currently also works because backdrop-filter happens to create
      a containing block, but that is a visual effect someone may remove. */
   position: relative;
-  flex: 0 0 288px;
+  /* Compact at rest. Only the focused card earns the room to show its
+     stack and its result; eight cards all shouting at once is the state
+     this replaced. */
+  flex: 0 0 236px;
   min-height: 318px;
   scroll-snap-align: center;
   display: flex;
@@ -337,7 +340,6 @@ h2::before {
   backdrop-filter: blur(7px);
   border: 1px solid var(--border-hi);
   box-shadow: var(--shadow);
-  transition: border-color 0.15s linear, background 0.15s linear;
 }
 
 /* The idle float is gone. It animated `transform` on a timer, and so does
@@ -638,6 +640,98 @@ h2::before {
      block sets `* { animation: none !important }`, so no scroll-driven
      animation runs at all under that setting and such a variant would be
      dead code. The honest fallback is handled below instead. */
+}
+
+/* ---------- card: compact at rest, expanded when focused ---------- */
+
+/* Driven by hover and focus, not by scroll position. Animating width from
+   the scroll timeline would resize the card you are scrolling toward while
+   you scroll toward it, which fights the input instead of answering it. */
+.card {
+  transition: border-color 0.15s linear, background 0.15s linear,
+    flex-basis 300ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.card:hover,
+.card:focus-within {
+  flex-basis: 430px;
+}
+
+/* Collapsed rather than display:none, so the reveal can be animated and the
+   content stays in the accessibility tree for a screen reader reading the
+   rail straight through. */
+.card .stack,
+.card .card__anchor {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  padding-top: 0;
+  transition: max-height 300ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 200ms ease 60ms;
+}
+
+.card:hover .stack,
+.card:focus-within .stack {
+  max-height: 6rem;
+  opacity: 1;
+  margin-top: 0.9rem;
+}
+
+.card:hover .card__anchor,
+.card:focus-within .card__anchor {
+  max-height: 7rem;
+  opacity: 1;
+  padding-top: 1rem;
+}
+
+/* The blurb is the one thing a compact card still has to say, so it is
+   clamped rather than hidden, and the clamp lifts with the card. */
+.card > .card__open > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
+}
+
+.card:hover > .card__open > p,
+.card:focus-within > .card__open > p {
+  -webkit-line-clamp: 99;
+  line-clamp: 99;
+}
+
+/* Touch has no hover, so nothing would ever expand. There, every card is
+   simply wide enough to show everything. */
+@media (hover: none) {
+  .card {
+    flex-basis: 300px;
+  }
+
+  .card .stack {
+    max-height: 6rem;
+    opacity: 1;
+    margin-top: 0.9rem;
+  }
+
+  .card .card__anchor {
+    max-height: 7rem;
+    opacity: 1;
+    padding-top: 1rem;
+  }
+
+  .card > .card__open > p {
+    -webkit-line-clamp: 99;
+    line-clamp: 99;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card .stack,
+  .card .card__anchor {
+    transition: none;
+  }
 }
 
 /* ---------- the card's anchor and index ---------- */
