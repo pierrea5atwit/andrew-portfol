@@ -874,7 +874,20 @@ h2::before {
 
 .entry__mark {
   max-height: 3.25rem;
+  max-width: 4rem;
   width: auto;
+}
+
+/* Wordmarks run wider than the square language icons at the same height. */
+.entry__mark--wide {
+  max-width: 8.75rem;
+}
+
+/* Black artwork on transparency would be black on near-black. Inverting
+   renders it white, which is how the brand shows it on dark backgrounds.
+   Only on the dark theme: on light it is already correct. */
+:root[data-theme="dark"] .entry__mark--invert {
+  filter: invert(1);
 }
 
 /* Set as a watermark rather than a label: it is the shape of the name that
@@ -911,6 +924,11 @@ h2::before {
 @media (min-width: 720px) {
   .entry:has(.entry__mark) {
     padding-right: 4.75rem;
+  }
+
+  /* The reservation has to match the mark that goes in it. */
+  .entry:has(.entry__mark--wide) {
+    padding-right: 9.5rem;
   }
 }
 

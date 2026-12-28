@@ -231,11 +231,11 @@ export type MarkId =
   | "typescript"
   | "javascript"
   | "dynatrace"
-  | "ghost-liberty-mutual"
+  | "liberty-mutual"
   | "ghost-nsbe"
   | "ghost-wentworth"
-  | "ghost-hria"
-  | "ghost-ai4all";
+  | "hria"
+  | "ai4all";
 
 export type ResumeEntry = {
   kind: ResumeKind;
@@ -272,7 +272,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "experience",
     title: "Software Engineering Intern",
-    mark: "ghost-liberty-mutual",
+    mark: "liberty-mutual",
     org: "Liberty Mutual",
     when: "Jun – Aug 2025",
     where: "Portsmouth, NH",
@@ -286,7 +286,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "experience",
     title: "Young Adult Leader, Youth Advisory Board",
-    mark: "ghost-hria",
+    mark: "hria",
     org: "Health Resources in Action · MA Dept. of Public Health",
     when: "Apr 2025 – present",
     where: "Massachusetts",
@@ -523,7 +523,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "education",
     title: "AI4ALL Research Cohort",
-    mark: "ghost-ai4all",
+    mark: "ai4all",
     when: "May – Oct 2026",
     points: [
       "Selected research cohort; produced the EquiBirth AI preterm-birth disparity study with a team of 7.",

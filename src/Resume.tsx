@@ -31,7 +31,13 @@ function Entry({ e, showKind }: { e: ResumeEntry; showKind: boolean }) {
           the gutter. */}
       {mark?.kind === "logo" && (
         <img
-          className="entry__mark"
+          className={[
+            "entry__mark",
+            mark.wide && "entry__mark--wide",
+            mark.invertOnDark && "entry__mark--invert",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           src={mark.src}
           alt=""
           aria-hidden="true"

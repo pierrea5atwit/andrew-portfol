@@ -19,10 +19,18 @@ import javascript from "./assets/logos/javascript.svg";
 import python from "./assets/logos/python.svg";
 import typescript from "./assets/logos/typescript.svg";
 
+/* Supplied by Andrew, 2026-12-27. Raster, because none of these three
+   publishes a vector: trimmed to the artwork, capped at 110px tall (the
+   mark renders at 52px, so this covers a 2x screen) and quantized to a
+   handful of colors, which took the three from 59 KB to 8.9 KB. */
+import ai4all from "./assets/logos/ai4all.png";
+import hria from "./assets/logos/hria.png";
+import libertyMutual from "./assets/logos/liberty-mutual.png";
+
 import { RESUME, type MarkId } from "./data";
 
 export type Mark =
-  | { kind: "logo"; src: string }
+  | { kind: "logo"; src: string; invertOnDark?: boolean; wide?: boolean }
   | { kind: "ghost"; text: string };
 
 const LOGOS: Record<string, string> = {
@@ -32,24 +40,44 @@ const LOGOS: Record<string, string> = {
   javascript,
   python,
   typescript,
+  ai4all,
+  hria,
+  "liberty-mutual": libertyMutual,
 };
 
+/* Liberty Mutual's mark is black artwork on transparency, so on the dark
+   theme it would be black on near-black. Inverting turns it white, which is
+   how the brand itself renders it on dark backgrounds. The other two carry
+   their own color and are legible either way. */
+const INVERT_ON_DARK = new Set(["liberty-mutual"]);
+
+/* Wordmarks, not icons. The language marks are square and sit in a narrow
+   gutter; these three run two to three times wider at the same height, and
+   the gutter the entry reserves has to match the mark that goes in it or
+   the text runs underneath. */
+const WIDE = new Set(["liberty-mutual", "hria", "ai4all"]);
+
 /**
- * Five names, not six. CodeWiz is absent on purpose: the Camp Coach entry
- * takes the Python logo, because teaching Python is what that entry is.
+ * Down to two. Liberty Mutual, HRiA and AI4ALL became real logos once
+ * Andrew supplied the artwork; NSBE and Wentworth still publish no usable
+ * file, and nothing here is traced or approximated.
  */
 const GHOSTS: Record<string, string> = {
-  "ghost-liberty-mutual": "Liberty Mutual",
   "ghost-nsbe": "National Society of Black Engineers",
   "ghost-wentworth": "Wentworth Institute of Technology",
-  "ghost-hria": "Health Resources in Action",
-  "ghost-ai4all": "AI4ALL",
 };
 
 export function markFor(id: MarkId | undefined): Mark | null {
   if (!id) return null;
   const src = LOGOS[id];
-  if (src) return { kind: "logo", src };
+  if (src) {
+    return {
+      kind: "logo",
+      src,
+      invertOnDark: INVERT_ON_DARK.has(id),
+      wide: WIDE.has(id),
+    };
+  }
   const text = GHOSTS[id];
   if (text) return { kind: "ghost", text };
   return null;
