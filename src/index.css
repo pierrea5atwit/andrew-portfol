@@ -1,5 +1,17 @@
 /* JetBrains Mono, variable weight axis 400-700, latin subset only.
    Self-hosted: one 31 KB file, no third-party request. SIL OFL, see OFL.txt. */
+/* The display face. Used only for the gallery title and piece titles: the
+   serif is what invites a non-technical reader in, the mono tells a
+   technical one who built this. Latin subset, self-hosted like the mono --
+   the latin-ext subset Google serves first has no basic ASCII in it. */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "JetBrains Mono";
   src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
@@ -11,6 +23,7 @@
 :root {
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
     "Liberation Mono", monospace;
+  --display: "Instrument Serif", Georgia, "Times New Roman", serif;
   --gutter: 1.5rem;
   --measure: 940px;
 
@@ -38,6 +51,11 @@
   --faint: #6d8a79;
   --accent: #35ff8a;
   --amber: #e0ab45;
+  /* The gallery's second ink. Antique brass rather than bright leaf: gold
+     at full saturation against this green reads as a novelty frame. */
+  --gold: #b8913c;
+  --gold-hi: #dcbd78;
+  --gold-lo: #5f4315;
   --glow: 0 0 24px rgba(53, 255, 138, 0.18);
   --shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.95);
 
@@ -56,6 +74,9 @@
   --faint: #55735f;
   --accent: #0c7d3c;
   --amber: #8a5a10;
+  --gold: #9a7628;
+  --gold-hi: #c8a558;
+  --gold-lo: #4a330e;
   --glow: 0 0 24px rgba(12, 125, 60, 0.14);
   --shadow: 0 18px 38px -26px rgba(12, 42, 25, 0.45);
 
@@ -1128,11 +1149,10 @@ footer p::before {
 
 /* Fixed, so it survives the hero scrolling away. Above the canvas, below the
    dialog: the dialog is in the top layer and outranks any z-index anyway. */
+/* Lives in the nav now. It used to float fixed in the corner, which worked
+   when there was no nav; with a persistent bar, a second thing hovering
+   over it is chrome on top of chrome. */
 .theme {
-  position: fixed;
-  top: 0.9rem;
-  right: 0.9rem;
-  z-index: 5;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -1376,5 +1396,324 @@ footer p::before {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+}
+
+/* ---------- site nav ---------- */
+
+/* Sticky and glass. This one earns its blur: the globe moves behind it. */
+.sitenav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(12px);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg) 92%, transparent),
+    color-mix(in srgb, var(--bg) 45%, transparent)
+  );
+  border-bottom: 1px solid var(--border);
+}
+
+.sitenav__inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
+.sitenav button {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.sitenav__brand {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--fg) !important;
+}
+
+.sitenav__brand::before {
+  content: "$ ";
+  color: var(--accent);
+}
+
+.sitenav ul {
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.78rem;
+}
+
+.sitenav li button::before {
+  content: "/ ";
+  color: var(--faint);
+}
+
+.sitenav li button:hover {
+  color: var(--fg);
+}
+
+.sitenav li button[aria-current] {
+  color: var(--accent);
+}
+
+/* ---------- gallery ---------- */
+
+.gallery .hero {
+  padding: clamp(3rem, 9vw, 6.5rem) 0 clamp(2rem, 4vw, 3rem);
+}
+
+.hero__rule {
+  height: 1px;
+  background: var(--border-hi);
+  margin-bottom: 1.6rem;
+}
+
+/* The one place the serif appears at size. Everything else stays mono. */
+.hero__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 13vw, 9.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+}
+
+.hero__title .gold {
+  color: var(--gold);
+}
+
+.hero__desc {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.5rem;
+  align-items: end;
+  margin-top: 1.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+
+.hero__desc p {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.hero__desc .tt {
+  color: var(--fg);
+}
+
+.hero__count {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.gallery__main {
+  position: relative;
+}
+
+.gallery__empty {
+  margin: 4rem 0 8rem;
+  color: var(--faint);
+  font-size: 0.85rem;
+}
+
+.gallery__empty code {
+  color: var(--accent);
+}
+
+/* The dotted spine the wall hangs off. */
+.spine {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--border-hi) 0 4px,
+    transparent 4px 12px
+  );
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: clamp(3rem, 7vw, 6rem) 1.4rem;
+  padding: 2rem 0 8rem;
+  perspective: 1400px;
+  position: relative;
+}
+
+/* Asymmetric on purpose: a regular grid of framed pictures is a catalogue,
+   not a room. Six positions that repeat, so any number of pieces works. */
+.cell {
+  position: relative;
+  grid-column: span 5;
+}
+.cell:nth-child(6n + 1) { grid-column: 2 / 7; }
+.cell:nth-child(6n + 2) { grid-column: 8 / 13; margin-top: 7rem; }
+.cell:nth-child(6n + 3) { grid-column: 3 / 8; }
+.cell:nth-child(6n + 4) { grid-column: 9 / 13; margin-top: -3rem; }
+.cell:nth-child(6n + 5) { grid-column: 2 / 9; }
+.cell:nth-child(6n + 6) { grid-column: 8 / 12; margin-top: 4rem; }
+
+figure.cell {
+  margin: 0;
+}
+
+/* ---------- the frame as a floating 3d unit ---------- */
+
+.frame {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg));
+  transition: transform 500ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Gilt, lit from the upper left. The alternating stops are what read as a
+   bevel catching light rather than as a flat gold rectangle. */
+.frame__outer {
+  position: relative;
+  padding: clamp(0.7rem, 1.6vw, 1.15rem);
+  transform-style: preserve-3d;
+  background: linear-gradient(
+    135deg,
+    var(--gold-hi) 0%,
+    var(--gold) 18%,
+    var(--gold-lo) 42%,
+    var(--gold) 58%,
+    var(--gold-hi) 74%,
+    var(--gold-lo) 100%
+  );
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.22) inset,
+    0 -2px 0 rgba(0, 0, 0, 0.4) inset, 0 40px 80px -30px rgba(0, 0, 0, 0.95),
+    0 0 46px -24px rgba(184, 145, 60, 0.22);
+}
+
+/* The two planes that hang the frame in the globe's mesh instead of leaving
+   it a picture with a gold border. */
+.frame__outer::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  border: 1px dashed var(--border-hi);
+  transform: translateZ(-26px);
+}
+
+.frame__outer::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  transform: translateZ(26px);
+}
+
+.frame__inner {
+  position: relative;
+  padding: clamp(0.35rem, 0.8vw, 0.55rem);
+  background: linear-gradient(
+    135deg,
+    var(--gold-lo),
+    var(--gold) 50%,
+    var(--gold-lo)
+  );
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6) inset;
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- piece caption ---------- */
+
+.cap {
+  margin-top: 1.1rem;
+  max-width: 40ch;
+}
+
+.cap__n {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.cap h2 {
+  margin: 0.35rem 0 0.5rem;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.6rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.cap p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.cap p::before {
+  content: "-- ";
+  color: var(--faint);
+}
+
+@media (max-width: 860px) {
+  .cell,
+  .cell:nth-child(n) {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  .spine {
+    left: 0;
+  }
+  .hero__desc {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- page transition ---------- */
+
+/* The browser snapshots the outgoing page, swaps the DOM, and crossfades
+   the two. No CSS on the incoming page can imitate that, which is the whole
+   reason useRoute reaches for it. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+    transform: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

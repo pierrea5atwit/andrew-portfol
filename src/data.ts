@@ -201,6 +201,29 @@ export const PROJECTS: Project[] = [
 
 /* ---------- the filterable resume ---------- */
 
+/**
+ * The gallery: Andrew's own pictures, each with a line on why it is here.
+ *
+ * Andrew supplies both the image and the caption. A piece with no `why` is
+ * a piece that has not earned its wall space yet -- the note is the point,
+ * not decoration under the picture.
+ *
+ * `src` is imported in Gallery.tsx rather than written as a path here, so
+ * Vite fingerprints the file and a missing image fails the build instead of
+ * 404ing in front of a visitor.
+ */
+export type Piece = {
+  /** File name inside src/assets/gallery, e.g. "roof.jpg". */
+  file: string;
+  title: string;
+  /** Why it is hanging here. One or two sentences, in his voice. */
+  why: string;
+  /** Portrait pieces get the taller cells in the bento. */
+  orientation: "portrait" | "landscape" | "square";
+};
+
+export const GALLERY: Piece[] = [];
+
 export type ResumeKind =
   | "experience"
   | "projects"

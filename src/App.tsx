@@ -4,13 +4,16 @@ import ProjectCard from "./ProjectCard";
 import Globe from "./Globe";
 import Loader from "./Loader";
 import { useReveal } from "./useReveal";
-import ThemeToggle from "./ThemeToggle";
 import { useTheme } from "./useTheme";
 import Resume from "./Resume";
+import Gallery from "./Gallery";
+import SiteNav from "./SiteNav";
+import { useRoute } from "./useRoute";
 import { PROJECTS, LINKS, type Project } from "./data";
 
 export default function App() {
   const [theme, toggleTheme] = useTheme();
+  const [route, go] = useRoute();
 
   // The open case study. null means closed; the globe throttles while it is
   // set, which is what pays for the backdrop blur.
@@ -57,11 +60,17 @@ export default function App() {
         onFirstFrame={firstFrame.current.resolve}
         throttled={study !== null}
       />
-      <ThemeToggle theme={theme} onToggle={toggleTheme} />
       <a className="skip" href="#main">
         Skip to content
       </a>
 
+      <SiteNav route={route} go={go} theme={theme} onToggle={toggleTheme} />
+
+      {route === "gallery" ? (
+        <div className="content">
+          <Gallery />
+        </div>
+      ) : (
       <div className="content">
         <header className="hero wrap" id="main">
           <p className="eyebrow">
@@ -151,6 +160,7 @@ export default function App() {
           </div>
         </div>
       </div>
+      )}
       <CaseStudyDialog project={study} onClose={close} />
     </>
   );
