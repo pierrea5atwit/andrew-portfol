@@ -300,6 +300,9 @@ h2::before {
    gutter while still letting the last card run off the right edge. */
 .rail {
   display: flex;
+  /* Not stretch: each card sizes to its own content, so the focused one can
+     grow downward without dragging all seven others taller with it. */
+  align-items: flex-start;
   gap: 1.1rem;
   overflow-x: auto;
   overflow-y: hidden;
@@ -329,9 +332,9 @@ h2::before {
   position: relative;
   /* Compact at rest. Only the focused card earns the room to show its
      stack and its result; eight cards all shouting at once is the state
-     this replaced. */
-  flex: 0 0 236px;
-  min-height: 318px;
+     this replaced. Width never changes -- the card grows downward. */
+  flex: 0 0 272px;
+  min-height: 300px;
   scroll-snap-align: center;
   display: flex;
   flex-direction: column;
@@ -644,17 +647,13 @@ h2::before {
 
 /* ---------- card: compact at rest, expanded when focused ---------- */
 
-/* Driven by hover and focus, not by scroll position. Animating width from
-   the scroll timeline would resize the card you are scrolling toward while
-   you scroll toward it, which fights the input instead of answering it. */
+/* Driven by hover and focus, not by scroll position. Scroll-driven sizing
+   would resize the card you are scrolling toward while you scroll toward
+   it, which fights the input instead of answering it.
+   The card grows DOWNWARD. Expanding it sideways would reflow every card
+   to its right, so the row would slide under the cursor as you read. */
 .card {
-  transition: border-color 0.15s linear, background 0.15s linear,
-    flex-basis 300ms cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.card:hover,
-.card:focus-within {
-  flex-basis: 430px;
+  transition: border-color 0.15s linear, background 0.15s linear;
 }
 
 /* Collapsed rather than display:none, so the reveal can be animated and the
