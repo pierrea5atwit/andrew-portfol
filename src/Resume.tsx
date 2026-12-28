@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useReveal } from "./useReveal";
+import { markFor } from "./marks";
 import {
   RESUME,
   RESUME_KINDS,
@@ -16,11 +17,35 @@ type Filter = ResumeKind | "all";
    once, not to a list that re-renders under the reader's hands. The section
    below still reveals as a block. */
 function Entry({ e, showKind }: { e: ResumeEntry; showKind: boolean }) {
+  const mark = markFor(e.mark);
+
   return (
     <li className="entry">
       {/* The darkening itself. At rest the entry has no background at all, so
           the panel is the whole state change rather than a tint of one. */}
       <div className="entry__panel" aria-hidden="true" />
+
+      {/* Decorative in both forms: the organization is already in the heading
+          as text, so announcing it again would just repeat it. An image that
+          fails to load hides itself rather than leaving a broken glyph in
+          the gutter. */}
+      {mark?.kind === "logo" && (
+        <img
+          className="entry__mark"
+          src={mark.src}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          onError={(ev) => {
+            ev.currentTarget.style.display = "none";
+          }}
+        />
+      )}
+      {mark?.kind === "ghost" && (
+        <span className="entry__ghost" aria-hidden="true">
+          {mark.text}
+        </span>
+      )}
 
       <div className="entry__head">
         <h3>

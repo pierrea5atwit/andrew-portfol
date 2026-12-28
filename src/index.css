@@ -699,9 +699,12 @@ h2::before {
   transition: opacity 180ms ease;
 }
 
-/* Content rides above the panel. Without this the panel paints over the text
-   it is supposed to sit behind. */
-.entry > *:not(.entry__panel) {
+/* Flow content rides above the panel. Without this the panel paints over the
+   text it is supposed to sit behind.
+   The mark and the ghost are excluded deliberately: they are absolutely
+   positioned, and a `position: relative` here would win on specificity and
+   drop them back into the flow at the left edge. */
+.entry > *:not(.entry__panel):not(.entry__mark):not(.entry__ghost) {
   position: relative;
   z-index: 1;
 }
@@ -729,6 +732,99 @@ h2::before {
 @media (prefers-reduced-motion: reduce) {
   .entry__panel {
     transition-duration: 1ms;
+  }
+}
+
+/* ---------- resume: the mark ---------- */
+
+/* Both forms sit ABOVE the panel, not under it. A full-color logo dimmed
+   through a translucent surface reads as mud, and full color was the whole
+   point of choosing real marks over tinted ones. */
+.entry__mark,
+.entry__ghost {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.entry__mark {
+  max-height: 3.25rem;
+  width: auto;
+}
+
+/* Set as a watermark rather than a label: it is the shape of the name that
+   reads at a glance, which is the same job the logos do. */
+.entry__ghost {
+  max-width: 11.5rem;
+  color: var(--faint);
+  font-weight: 700;
+  font-size: clamp(1.1rem, 2.6vw, 1.75rem);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.entry:hover .entry__mark,
+.entry:focus-within .entry__mark,
+.entry.is-hover-probe .entry__mark {
+  opacity: 0.9;
+  transform: translate(0, -50%);
+}
+
+.entry:hover .entry__ghost,
+.entry:focus-within .entry__ghost,
+.entry.is-hover-probe .entry__ghost {
+  opacity: 0.32;
+  transform: translate(0, -50%);
+}
+
+/* Reserve the column the mark lives in, rather than trusting that text
+   happens not to reach it. Short entries (Dean's List, B.S. Computer
+   Science) are the ones that collide: a three-line ghost centred in a
+   two-line entry covers everything, and no amount of tuning the type size
+   fixes that. Reserving the gutter makes horizontal overlap impossible, and
+   doing it at rest rather than on hover means no reflow under the cursor. */
+@media (min-width: 720px) {
+  .entry:has(.entry__mark) {
+    padding-right: 4.75rem;
+  }
+}
+
+@media (min-width: 940px) {
+  .entry:has(.entry__ghost) {
+    padding-right: 13rem;
+  }
+}
+
+/* No hover on touch, and no clear right gutter either. A 3.25rem logo still
+   fits the roughly 100px gutter left at 720px; a spelled-out organization
+   name does not, and shrinking it to fit makes it illegible rather than
+   faint, so the ghost waits for the full measure. */
+@media (max-width: 719px) {
+  .entry__mark {
+    display: none;
+  }
+}
+
+@media (max-width: 939px) {
+  .entry__ghost {
+    display: none;
+  }
+}
+
+/* The fade stays: an opacity change is not a vestibular trigger. The travel
+   goes. */
+@media (prefers-reduced-motion: reduce) {
+  .entry__mark,
+  .entry__ghost {
+    transition: opacity 220ms ease;
+    transform: translate(0, -50%);
   }
 }
 
