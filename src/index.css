@@ -323,6 +323,10 @@ h2::before {
 /* ---------- floating square cards ---------- */
 
 .card {
+  /* Declared, not inherited: .card__index is absolutely positioned against
+     this. It currently also works because backdrop-filter happens to create
+     a containing block, but that is a visual effect someone may remove. */
+  position: relative;
   flex: 0 0 288px;
   min-height: 318px;
   scroll-snap-align: center;
@@ -418,10 +422,6 @@ h2::before {
 .stack li {
   border: 1px solid var(--border);
   padding: 0.1rem 0.45rem;
-}
-
-.stack li + li::before {
-  content: "\00b7\00a0";
 }
 
 .card__links {
@@ -562,55 +562,20 @@ h2::before {
 
 /* ---------- rail: depth and position, driven by scroll ---------- */
 
-/* Hidden by default and shown only where scroll-driven animation exists,
-   so a browser without it gets today's rail rather than a dead track. */
-.rail__bar {
-  display: none;
+/* No scroll indicator under the rail, in any mode. The native scrollbar is
+   hidden and there is no custom bar to replace it: a rule across the foot of
+   the row read as debris rather than as information, and the partly visible
+   card at the edge already says the row continues. Keyboard (the rail is a
+   focusable region), shift+wheel, trackpad and touch all still scroll it. */
+.rail {
+  scrollbar-width: none;
 }
 
-@supports (animation-timeline: view()) and (timeline-scope: --rail) {
-  /* The scope has to sit on a common ancestor of the scroller and the bar. */
-  .work {
-    timeline-scope: --rail;
-  }
+.rail::-webkit-scrollbar {
+  height: 0;
+}
 
-  .rail {
-    scroll-timeline: --rail inline;
-  }
-
-  /* The custom bar replaces the native scrollbar rather than sitting under
-     it. Two position indicators stacked is one job done twice. */
-  .rail {
-    scrollbar-width: none;
-  }
-
-  .rail::-webkit-scrollbar {
-    height: 0;
-  }
-
-  .rail__bar {
-    display: block;
-    height: 2px;
-    margin-top: 0.9rem;
-    background: var(--border);
-    overflow: hidden;
-  }
-
-  .rail__bar > span {
-    display: block;
-    height: 100%;
-    background: var(--accent);
-    transform-origin: left center;
-    transform: scaleX(0);
-    animation: rail-progress linear both;
-    animation-timeline: --rail;
-  }
-
-  @keyframes rail-progress {
-    to {
-      transform: scaleX(1);
-    }
-  }
+@supports (animation-timeline: view()) {
 
   /* Depth. The card crossing the middle of the rail is the one you are
      looking at, so it is the one at full size and full opacity; its
@@ -623,16 +588,36 @@ h2::before {
     animation-range: entry 5% exit 95%;
   }
 
+  /* The plateau runs 30%-70% rather than peaking at a single point. The
+     rail's inline padding is nowhere near half a scrollport, so the first
+     and last cards can never be scrolled to the exact centre: measured, the
+     first rests at ~30.5% progress and the last at ~69.5%. Peaking only at
+     50% left the featured first card permanently dimmed, which is the
+     resting state and therefore the first thing anyone sees.
+
+     `--lift` carries the hover offset through the animated transform. A
+     running animation outranks a plain declaration for the same property,
+     so `.card:hover { transform: translateY(-2px) }` is dead wherever this
+     animation runs; threading it through a custom property is how the lift
+     survives. */
   @keyframes card-depth {
     0%,
     100% {
-      transform: scale(0.94);
+      transform: translateY(var(--lift, 0)) scale(0.94);
       opacity: 0.55;
     }
-    50% {
-      transform: scale(1);
+    24%,
+    76% {
+      transform: translateY(var(--lift, 0)) scale(1);
       opacity: 1;
       background: var(--surface2);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover,
+    .card:focus-within {
+      --lift: -2px;
     }
   }
 
@@ -649,22 +634,10 @@ h2::before {
     }
   }
 
-  /* Scroll-linked scaling is a vestibular trigger even though it is not
-     autonomous motion, so reduced motion keeps the emphasis and drops the
-     size change. The bar still tracks: a width following the scrollbar is
-     not motion the reader did not ask for. */
-  @media (prefers-reduced-motion: reduce) {
-    @keyframes card-depth {
-      0%,
-      100% {
-        opacity: 0.55;
-      }
-      50% {
-        opacity: 1;
-        background: var(--surface2);
-      }
-    }
-  }
+  /* No reduced-motion variant of card-depth here. The global reduced-motion
+     block sets `* { animation: none !important }`, so no scroll-driven
+     animation runs at all under that setting and such a variant would be
+     dead code. The honest fallback is handled below instead. */
 }
 
 /* ---------- the card's anchor and index ---------- */
@@ -947,19 +920,33 @@ h2::before {
   }
 }
 
-/* No hover on touch, and no clear right gutter either. A 3.25rem logo still
+/* Hidden by default and opted into, rather than shown by default and opted
+   out of. The gutter they sit in is reserved with :has(), so a browser
+   without :has() cannot reserve it -- and if the mark still rendered there
+   it would land straight on the text (measured: 4 overlapping entries).
+   Tying visibility to the same feature that reserves the space means the
+   two can never disagree.
+
+   No hover on touch, and no clear right gutter either. A 3.25rem logo still
    fits the roughly 100px gutter left at 720px; a spelled-out organization
    name does not, and shrinking it to fit makes it illegible rather than
    faint, so the ghost waits for the full measure. */
-@media (max-width: 719px) {
-  .entry__mark {
-    display: none;
-  }
+.entry__mark,
+.entry__ghost {
+  display: none;
 }
 
-@media (max-width: 939px) {
-  .entry__ghost {
-    display: none;
+@supports selector(:has(*)) {
+  @media (min-width: 720px) {
+    .entry__mark {
+      display: block;
+    }
+  }
+
+  @media (min-width: 940px) {
+    .entry__ghost {
+      display: block;
+    }
   }
 }
 

@@ -122,13 +122,6 @@ export default function App() {
             ))}
           </div>
 
-          {/* Outside the scroller: inside it the bar would be a flex item
-              trailing the last card. It reads the rail through a named
-              scroll timeline instead, and hides itself where that is not
-              supported rather than sitting as an empty track. */}
-          <div className="rail__bar wrap" aria-hidden="true">
-            <span />
-          </div>
 
           <p className="more wrap">
             <a href={LINKS.github} target="_blank" rel="noreferrer">
