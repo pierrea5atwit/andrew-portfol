@@ -30,11 +30,7 @@ export default function ProjectCard({
   const chips = metric ? p.stack : p.stack.slice(1);
 
   return (
-    <article
-      className={p.featured ? "card card--featured" : "card"}
-      // Staggers the idle float so the rail does not bob in unison.
-      style={{ "--i": i } as React.CSSProperties}
-    >
+    <article className={p.featured ? "card card--featured" : "card"}>
       <button
         type="button"
         className="card__open"

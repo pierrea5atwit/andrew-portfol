@@ -333,22 +333,16 @@ h2::before {
   backdrop-filter: blur(7px);
   border: 1px solid var(--border-hi);
   box-shadow: var(--shadow);
-  animation: float 7.5s ease-in-out infinite;
-  animation-delay: calc(var(--i, 0) * -0.85s);
   transition: border-color 0.15s linear, background 0.15s linear;
 }
 
-@keyframes float {
-  50% {
-    transform: translateY(-7px);
-  }
-}
+/* The idle float is gone. It animated `transform` on a timer, and so does
+   the scroll-driven depth below; two rules fighting over one property is the
+   defect, not something to tune. Motion that answers your scroll is feedback,
+   motion on a clock is decoration. */
 
-/* Pausing rather than adding a hover transform: the two would fight over the
-   same property. */
 .card:hover,
 .card:focus-within {
-  animation-play-state: paused;
   border-color: var(--accent);
   background: var(--surface2);
   box-shadow: var(--shadow), var(--glow);
@@ -566,6 +560,113 @@ h2::before {
   opacity: 0.6;
 }
 
+/* ---------- rail: depth and position, driven by scroll ---------- */
+
+/* Hidden by default and shown only where scroll-driven animation exists,
+   so a browser without it gets today's rail rather than a dead track. */
+.rail__bar {
+  display: none;
+}
+
+@supports (animation-timeline: view()) and (timeline-scope: --rail) {
+  /* The scope has to sit on a common ancestor of the scroller and the bar. */
+  .work {
+    timeline-scope: --rail;
+  }
+
+  .rail {
+    scroll-timeline: --rail inline;
+  }
+
+  /* The custom bar replaces the native scrollbar rather than sitting under
+     it. Two position indicators stacked is one job done twice. */
+  .rail {
+    scrollbar-width: none;
+  }
+
+  .rail::-webkit-scrollbar {
+    height: 0;
+  }
+
+  .rail__bar {
+    display: block;
+    height: 2px;
+    margin-top: 0.9rem;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .rail__bar > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation: rail-progress linear both;
+    animation-timeline: --rail;
+  }
+
+  @keyframes rail-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Depth. The card crossing the middle of the rail is the one you are
+     looking at, so it is the one at full size and full opacity; its
+     neighbours recede. This is the same information the eye already wants,
+     fed by where the rail actually is. */
+  .card {
+    view-timeline: --card inline;
+    animation: card-depth linear both;
+    animation-timeline: --card;
+    animation-range: entry 5% exit 95%;
+  }
+
+  @keyframes card-depth {
+    0%,
+    100% {
+      transform: scale(0.94);
+      opacity: 0.55;
+    }
+    50% {
+      transform: scale(1);
+      opacity: 1;
+      background: var(--surface2);
+    }
+  }
+
+  /* Being centred must NOT grant the hover look. `.card:hover` owns the
+     accent border and the glow; if centring granted those too, the card you
+     are looking at would look permanently hovered and hover would stop
+     being feedback. Centring drives scale, opacity and surface only. */
+
+  /* A scaled snap target can jitter mid-scroll in some engines. Proximity
+     snapping is a nicety; a rail that fights the cursor is not. */
+  @media (prefers-reduced-motion: no-preference) {
+    .rail {
+      scroll-snap-type: none;
+    }
+  }
+
+  /* Scroll-linked scaling is a vestibular trigger even though it is not
+     autonomous motion, so reduced motion keeps the emphasis and drops the
+     size change. The bar still tracks: a width following the scrollbar is
+     not motion the reader did not ask for. */
+  @media (prefers-reduced-motion: reduce) {
+    @keyframes card-depth {
+      0%,
+      100% {
+        opacity: 0.55;
+      }
+      50% {
+        opacity: 1;
+        background: var(--surface2);
+      }
+    }
+  }
+}
+
 /* ---------- the card's anchor and index ---------- */
 
 /* Large and faint in the corner, so eight cards read as an ordered run
@@ -759,22 +860,19 @@ h2::before {
 }
 
 .entry:hover .entry__panel,
-.entry:focus-within .entry__panel,
-.entry.is-hover-probe .entry__panel {
+.entry:focus-within .entry__panel {
   opacity: 1;
 }
 
 /* The borders between entries would otherwise cut straight through the
    panel's top and bottom edge. */
 .entry:hover,
-.entry:focus-within,
-.entry.is-hover-probe {
+.entry:focus-within {
   border-top-color: transparent;
 }
 
 .entry:hover + .entry,
-.entry:focus-within + .entry,
-.entry.is-hover-probe + .entry {
+.entry:focus-within + .entry {
   border-top-color: transparent;
 }
 
@@ -820,15 +918,13 @@ h2::before {
 }
 
 .entry:hover .entry__mark,
-.entry:focus-within .entry__mark,
-.entry.is-hover-probe .entry__mark {
+.entry:focus-within .entry__mark {
   opacity: 0.9;
   transform: translate(0, -50%);
 }
 
 .entry:hover .entry__ghost,
-.entry:focus-within .entry__ghost,
-.entry.is-hover-probe .entry__ghost {
+.entry:focus-within .entry__ghost {
   opacity: 0.32;
   transform: translate(0, -50%);
 }
