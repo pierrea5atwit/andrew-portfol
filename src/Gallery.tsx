@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { GALLERY } from "./data";
+import { DIMS, orientationOf } from "./galleryDims";
 
 /**
  * Vite resolves every image in the folder at build time, so `file` in
@@ -25,6 +26,7 @@ function srcFor(file: string): string | null {
 function Frame({ piece, i }: { piece: ReturnType<typeof Object>; i: number }) {
   const p = piece as (typeof GALLERY)[number];
   const src = srcFor(p.file);
+  const dim = DIMS[p.file];
   const ref = useRef<HTMLDivElement>(null);
 
   if (!src) {
@@ -37,13 +39,17 @@ function Frame({ piece, i }: { piece: ReturnType<typeof Object>; i: number }) {
   }
 
   return (
-    <figure className={`cell cell--${p.orientation}`}>
+    <figure className={`cell cell--${orientationOf(p.file)}`}>
       <div className="frame" ref={ref}>
         <div className="frame__outer">
           <div className="frame__inner">
             <img
               src={src}
               alt={p.title}
+              /* Real dimensions, so the browser reserves the box before the
+                 file lands and the wall does not jump as it fills. */
+              width={dim?.[0]}
+              height={dim?.[1]}
               loading={i < 2 ? "eager" : "lazy"}
               decoding="async"
             />
@@ -87,8 +93,13 @@ export default function Gallery() {
         const r = f.getBoundingClientRect();
         if (r.bottom < -200 || r.top > window.innerHeight + 200) continue;
         const off = (r.top + r.height / 2 - mid) / window.innerHeight;
-        f.style.setProperty("--ry", `${((mx - 0.5) * 14 - off * 4).toFixed(2)}deg`);
-        f.style.setProperty("--rx", `${(-(my - 0.5) * 8 + off * 9).toFixed(2)}deg`);
+        const ry = (mx - 0.5) * 14 - off * 4;
+        const rx = -(my - 0.5) * 8 + off * 9;
+        f.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+        f.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+        /* The highlight sweeps as the piece turns. Gilt that does not
+           change under a moving light reads as paint. */
+        f.style.setProperty("--sheen", `${(115 + ry * 2.6 - rx * 1.4).toFixed(1)}deg`);
       }
       raf = requestAnimationFrame(tick);
     };

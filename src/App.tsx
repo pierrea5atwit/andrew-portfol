@@ -73,41 +73,58 @@ export default function App() {
       ) : (
       <div className="content">
         <header className="hero wrap" id="main">
-          <p className="eyebrow">
-            pierrea5@wit (edu) <b>~/portfolio</b> &middot; testing ground
-          </p>
-          <h1>
-            Andrew Pierre
-            <span className="caret" aria-hidden="true" />
+          <div className="hero__rule" />
+
+          {/* The name set the way the gallery title is, so the two pages
+              read as one site rather than two. Mono carries the data
+              around it; the serif carries the name. */}
+          <h1 className="hero__title hero__title--home">
+            Andrew <span className="gold">Pierre</span>
           </h1>
-          <p className="lede">
-            CS + Data Science at Wentworth, class of{" "}
-            <span className="nowrap">&rsquo;27</span>, building local-first AI
-            systems that run on your own hardware with your own data.
-          </p>
-          <p className="lede lede--sub">
-            Hello! My name is Andrew. I like owning the whole life cycle of my
-            work, and design is the part I enjoy most: how a system is shaped,
-            how it is built, and who it is for. I am learning agentic AI and ML
-            systems, building persistent memory and inference engines I can rely
-            on, and I want to understand the systems and API calls underneath
-            rather than stopping at the library that wraps them.
-          </p>
 
-          <nav className="links" aria-label="Elsewhere">
-            <a href={LINKS.github} target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-            <a href={LINKS.linkedin} target="_blank" rel="noreferrer">
-              LinkedIn
-            </a>
-            <a href={LINKS.email}>Email</a>
-          </nav>
+          <div className="hero__meta">
+            <p className="hero__meta-l">
+              CS + Data Science &middot; Wentworth{" "}
+              <span className="nowrap">&rsquo;27</span>
+            </p>
+            <p className="hero__meta-r">
+              pierrea5@wit <span className="dim">(edu)</span> &middot;{" "}
+              <b>~/portfolio</b>
+            </p>
+          </div>
 
-          <p className="hint">
-            Move your cursor! The gecko chases it around the globe!!{" "}
-            <span aria-hidden="true">&#129422;</span>
-          </p>
+          <div className="hero__body">
+            <p className="lede">
+              Exploring software engineering, system design, data analytics
+              and applications of AI models.
+            </p>
+            <p className="lede lede--sub">
+              Welcome! My name is Andrew. I am currently learning agentic AI
+              and ML systems, and I want to gain experience developing
+              inference engines and forward-deployed software, bringing
+              users&rsquo; goals to life.
+            </p>
+            <p className="lede lede--sub">
+              Outside of work I keep a small gallery of photos I wanted to
+              share. Stick around for more updates, and reach me on LinkedIn
+              or by email.
+            </p>
+
+            <nav className="links" aria-label="Elsewhere">
+              <a href={LINKS.github} target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+              <a href={LINKS.linkedin} target="_blank" rel="noreferrer">
+                LinkedIn
+              </a>
+              <a href={LINKS.email}>Email</a>
+            </nav>
+
+            <p className="hint">
+              Move your cursor! The gecko chases it around the globe!!{" "}
+              <span aria-hidden="true">&#129422;</span>
+            </p>
+          </div>
         </header>
 
         <section className="work" aria-labelledby="work" ref={revealWork}>
@@ -151,10 +168,7 @@ export default function App() {
                 expected Dec. 2027.
               </p>
               <p>
-                Built with React, Vite and TypeScript. The globe is a
-                hand-rolled wireframe on one canvas and the gecko walks it in
-                spherical coordinates, an inverse-kinematics spine whose links
-                are angles along great circles, with no 3D library involved.
+                Built with React, Vite and TypeScript. The gecko follows your mouse.
               </p>
             </footer>
           </div>

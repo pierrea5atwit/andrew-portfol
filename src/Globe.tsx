@@ -23,6 +23,7 @@ import {
   drawGlobe,
   project as projectTo,
 } from "./globe/render";
+import { buildStars, drawStars, drawPlanet } from "./globe/sky";
 import { buildMeridians, buildNodes, buildRings } from "./globe/geometry";
 
 /**
@@ -118,6 +119,9 @@ export default function Globe({ theme, onFirstFrame, throttled }: GlobeProps) {
     const rings = buildRings();
     const meridians = buildMeridians();
     const nodes = buildNodes();
+    /* Positions are fractions of the viewport, so a resize moves the sky
+       rather than regenerating it and making the stars jump. */
+    const stars = buildStars();
 
     /* ---------- gecko ---------- */
 
@@ -226,6 +230,20 @@ export default function Globe({ theme, onFirstFrame, throttled }: GlobeProps) {
         return;
       }
       const v = view();
+      const { accent, body } = palette.current;
+
+      /* Sky first, so the cage and the gecko draw over it. The seconds clock
+         is its own, not the spin, because the twinkle should not speed up
+         when the globe does. */
+      const t = performance.now() / 1000;
+      drawStars(ctx, stars, W, H, t, accent, body, alpha, { cx, cy, r: R });
+      /* Off to one side and high, but clamped inside the frame: at small
+         radii the globe sits low and the planet would drift off the edge. */
+      const pr = Math.max(24, R * 0.16);
+      const px = Math.min(W - pr * 2.6, Math.max(pr * 2.6, cx + R * 1.3));
+      const py = Math.max(pr * 1.8, cy - R * 0.8);
+      drawPlanet(ctx, px, py, pr, t, accent, body, alpha * 0.9);
+
       drawGlobe(rings, meridians, nodes, v, alpha);
       drawGecko(gecko, v, alpha);
       announce();
