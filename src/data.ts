@@ -75,11 +75,11 @@ export const PROJECTS: Project[] = [
       problem:
         "Black mothers in the United States deliver preterm at roughly 12.3% against 7.5% for white mothers. Whether that gap is predictable from routine birth records, and whether a model that tried would be fair, are two different questions and both of them matter.",
       built:
-        "A pipeline pulls and cleans 25 million CDC natality records from 2018 to 2024, and trains a series of classifiers on nativity data in order to predict, without label, whether the conditions of a birth produce a miscarriage or not.",
+        "A pipeline pulls and cleans 25 million CDC natality records from 2018 to 2024, and trains a series of classifiers on nativity data in order to predict, without label, whether a birth will be preterm.",
       role:
         "Designed the flow of the models: did system design, which classifiers to use, and how data moved between them.",
       result:
-        "Data leakage was the big lesson. The model turned out more sensitive for high-risk groups, and the real cost showed up in a 2.74x likelihood for Black mothers to deliver preterm babies, which may identify a gap in medical treatment, yet also greatly exaggerates our data's findings.",
+        "Data leakage was the big lesson. The model turned out more sensitive for high-risk groups, and the real cost showed up as Black mothers being flagged as high risk 2.74x as often, a result of the gap in preterm rates that matters for how any score gets acted on.",
       metric: { value: "0.92 to 0.66", label: "AUC, once the leak was closed" },
     },
   },
@@ -87,26 +87,25 @@ export const PROJECTS: Project[] = [
     name: "Pokémon AI Agent",
     tag: "Hybrid AI",
     blurb:
-      "AI Models learn to play Pokemon! Designed a system of models each trained to win in unique parts of the game.",
-    stack: ["Python", "scikit-learn", "pandas", "PokeAPI"],
+      "A battle simulator that advises Pokemon Nuzlocke runs, with a separate advisor for each decision.",
+    stack: ["Python", "PokeAPI"],
     repo: "https://github.com/pierrea5atwit/nuzlockeSystem2",
     caseStudy: {
       problem:
         "A language model asked to play a battle will guess at math it could easily compute, and it guesses wrong when the numbers are close.",
       built:
-        "Deterministic models own everything numeric, including damage, weather and win probability, while a mixture-of-experts layer picks the move. PokeAPI data is cached on first encounter so a long run does not spend its time on the network.",
+        "A deterministic simulator owns everything numeric, including damage, weather and status, while rule-based advisors pick the move, the switch and the next send-in. PokeAPI data is cached on first encounter so a long run does not spend its time on the network.",
       role:
         "All of it, including the split between what gets computed and what gets chosen.",
       result:
-        "Across 1,000 simulated battles it predicted wins 22% more accurately than the baseline. The lesson that carried into Apollo is that the model should be asked to decide, not to calculate.",
-      metric: { value: "+22%", label: "win prediction across 1,000 simulations" },
+        "The simulator runs full turn-by-turn matchups; trained models are still on the roadmap. The lesson that carried into Apollo is that a model should be asked to decide, not to calculate.",
     },
   },
   {
     name: "InterviewAI Coach",
     tag: "Web app",
     blurb:
-      "Record an interview answer in the browser and watch it be transcribed and scored! Session is run locally and goes away after use.",
+      "Record an interview answer in the browser and watch it be transcribed and scored! Transcription happens on the server, not a third-party audio API.",
     stack: ["JavaScript", "faster-whisper", "Docker"],
     repo: "https://github.com/pierrea5atwit/Interview_Web_App",
     caseStudy: {
@@ -124,19 +123,18 @@ export const PROJECTS: Project[] = [
     name: "vGPU Under Load",
     tag: "Systems research",
     blurb:
-      "An investigation into why rented NVIDIA vGPU instances that advertise identical capacity can vary by as much as 30% in runtime, simulating training over a virtual connection and measuring it with NVML and CuPy.",
-    stack: ["Python", "CuPy", "NVML", "pytest"],
+      "A harness for measuring how GPU workloads behave under concurrent load, built to study why rented vGPU instances can perform unevenly.",
+    stack: ["Python", "CuPy", "NVML"],
     repo: "https://github.com/pierrea5atwit/CloudResearchProject",
     caseStudy: {
       problem:
         "Is a rented, virtual GPUs fast enough to justify payment, or should you just purchase the hardware? The first step to test if buying compute is worth it is measuring a difference in performance.",
       built:
-        "Simulated a heavy machine-learning workload, run on a virtual GPU connection. Instrumented with NVML and CuPy, run against instances that were sold as having identical capacity to NVIDIA Hardware.",
+        "Simulated a heavy machine-learning workload with concurrent workers, instrumented with NVML and CuPy.",
       role:
         "Solo research project for Cloud Computing course.",
       result:
-        "Runtimes varied by as much as 30% between physical and virtual instances, where the physical compute beat virtual. This is a measured direction rather than a settled answer, but the next experiment would be testing how to push physical hardware.",
-      metric: { value: "30%", label: "runtime spread across supposedly identical instances" },
+        "A working harness with logging and telemetry, and short first runs. A physical-versus-virtual comparison is the next experiment.",
     },
   },
   {
@@ -150,7 +148,7 @@ export const PROJECTS: Project[] = [
       problem:
         "2025 Cornell University's Digital Agriculture Hackathon: Water Quality solutions for farmers that think ahead.",
       built:
-        "A random-forest classifier trained on water quality and filter statistics. Designed a system that can pull data from a water source, and deliver a confidence score along with recommendations aimed at producing safer water for irrigating crops.",
+        "A random-forest classifier trained on simulated sensor readings. Designed a system that can pull data from a water source, and deliver a confidence score along with recommendations aimed at producing safer water for irrigating crops.",
       role:
         "Served as the team's \"lead tech specialist\"; Decided what our model should output, the basic system design, and implementation of confidence scoring engine w/o LLM tools.",
       result:
@@ -370,13 +368,12 @@ export const RESUME: ResumeEntry[] = [
     title: "Pokémon AI Agent",
     mark: "python",
     when: "Jul 2025 – Apr 2026",
-    tags: ["Python", "scikit-learn", "pandas", "PokeAPI"],
+    tags: ["Python", "PokeAPI"],
     repo: "https://github.com/pierrea5atwit/nuzlockeSystem2",
     points: [
-      "Engineered a multi-model system for data analysis, opponent prediction and risk-weighted decision-making, using a mixture-of-experts approach to predict battle outcomes.",
-      "Built an end-to-end pipeline caching PokeAPI data on first encounter, simulating battles into pandas datasets, and training scikit-learn classifiers to pick the most effective move.",
-      "Tested across 1,000+ simulations for a 22% improvement in predicted win accuracy.",
-      "Built a playable 1-on-1 battle simulator producing transcripts for testing and logging.",
+      "Built a turn-by-turn battle simulator covering damage, status effects, multi-turn moves and held items, with per-game data overrides.",
+      "Wrote separate rule-based advisors for move choice, switching and the next send-in.",
+      "Cached PokeAPI data on first encounter so repeat runs stay off the network.",
     ],
   },
   {
@@ -385,13 +382,13 @@ export const RESUME: ResumeEntry[] = [
     mark: "python",
     org: "Cloud Computing, Wentworth",
     when: "Feb – Apr 2026",
-    tags: ["Python", "CuPy", "NVML", "pytest"],
+    tags: ["Python", "CuPy", "NVML"],
     repo: "https://github.com/pierrea5atwit/CloudResearchProject",
     points: [
       "Researched GPU virtualization, establishing grounds for a low-overhead framework for vGPU scheduling to optimize workloads.",
-      "Simulated machine-learning training over a vGPU connection, measured with NVML and CuPy.",
-      "Implemented a CuPy kNN inference model and matrix-multiplication routine to simulate heavy workloads requiring vGPU sharing from local machines.",
-      "Composed a pytest and logging system validating init, runtime and experiment success to gather data.",
+      "Built a harness that runs concurrent GPU workloads and records latency, throughput and NVML telemetry.",
+      "Implemented CuPy matrix-multiplication and kNN workloads to simulate heavy shared use.",
+      "Added startup checks and logging that validate each run before recording its results.",
     ],
   },
   {
