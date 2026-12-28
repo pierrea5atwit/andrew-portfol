@@ -254,9 +254,11 @@ hackathon project"), and six entries have no `org` to key on at all.
 | AI4ALL Research Cohort (education) | ghost: AI4ALL |
 | **Focus, AI & Engineering, Analytics & Data, Languages, Tools, Spoken** | **none** |
 
-Ghosts are drawn from a **six-name allowlist of real organizations** — Liberty
-Mutual, NSBE, Wentworth, CodeWiz, Health Resources in Action, AI4ALL — and
-never generated from an arbitrary `org` string. The six skills rows get no
+Ghosts are drawn from a **five-name allowlist of real organizations** — Liberty
+Mutual, NSBE, Wentworth, Health Resources in Action, AI4ALL — and never
+generated from an arbitrary `org` string. (An earlier draft listed CodeWiz
+here as well, which contradicted the table above: the Camp Coach entry takes
+the Python logo, since teaching Python is what the entry is.) The six skills rows get no
 mark at all: Focus, Languages, Tools and Spoken have no single dominant
 anything, and a gutter reading "LANGUAGES" is noise. The Wentworth ghost
 repeats across four entries, which is repetitive and also simply true; I am
