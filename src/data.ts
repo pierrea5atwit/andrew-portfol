@@ -216,6 +216,27 @@ export const RESUME_KINDS: { id: ResumeKind; label: string }[] = [
   { id: "skills", label: "skills" },
 ];
 
+/**
+ * Which mark an entry shows on hover. Resolved by `markFor` in `marks.ts`.
+ *
+ * Assigned by hand per entry rather than derived from `org`, because `org`
+ * is not reliably an organization: several entries file their course under
+ * it ("Cloud Computing, Wentworth"), several name a role, and six have no
+ * `org` at all. A rule over that field produces gibberish in the gutter.
+ */
+export type MarkId =
+  | "python"
+  | "java"
+  | "c"
+  | "typescript"
+  | "javascript"
+  | "dynatrace"
+  | "ghost-liberty-mutual"
+  | "ghost-nsbe"
+  | "ghost-wentworth"
+  | "ghost-hria"
+  | "ghost-ai4all";
+
 export type ResumeEntry = {
   kind: ResumeKind;
   title: string;
@@ -228,6 +249,8 @@ export type ResumeEntry = {
   repo?: string;
   live?: string;
   note?: string;
+  /** Faded in on the right on hover. Omitted where no mark is meaningful. */
+  mark?: MarkId;
 };
 
 export const RESUME: ResumeEntry[] = [
@@ -235,6 +258,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "experience",
     title: "Data Analytics & Engineering Intern",
+    mark: "dynatrace",
     org: "Dynatrace",
     when: "Jun – Aug 2026",
     where: "Boston, MA",
@@ -248,6 +272,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "experience",
     title: "Software Engineering Intern",
+    mark: "ghost-liberty-mutual",
     org: "Liberty Mutual",
     when: "Jun – Aug 2025",
     where: "Portsmouth, NH",
@@ -261,6 +286,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "experience",
     title: "Young Adult Leader, Youth Advisory Board",
+    mark: "ghost-hria",
     org: "Health Resources in Action · MA Dept. of Public Health",
     when: "Apr 2025 – present",
     where: "Massachusetts",
@@ -273,6 +299,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "experience",
     title: "Camp Coach: Python, LEGO SPIKE, Scratch, Minecraft",
+    mark: "python",
     org: "CodeWiz Needham",
     when: "Apr – Aug 2024 · Apr – Jun 2025",
     where: "Needham, MA",
@@ -286,6 +313,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "projects",
     title: "Apollo: Local-First Voice Agent",
+    mark: "python",
     when: "2026",
     tags: ["Python", "Ollama (Llama 3.1 8B)", "SQLite / FTS5", "FastAPI", "whisper.cpp"],
     note: "Private while in progress.",
@@ -299,6 +327,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "projects",
     title: "EquiBirth AI: Preterm Birth Disparity Analysis",
+    mark: "python",
     org: "AI4ALL Research Cohort",
     when: "May – Oct 2026",
     tags: ["Python", "scikit-learn", "Streamlit", "Colab"],
@@ -313,6 +342,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "projects",
     title: "NSBE Region 1 Chapter Systems",
+    mark: "typescript",
     org: "Region 1 Membership Chair",
     when: "2026",
     tags: ["TypeScript", "React", "Python", "Flask", "ChromaDB", "Ollama", "Docker"],
@@ -326,6 +356,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "projects",
     title: "Pokémon AI Agent",
+    mark: "python",
     when: "Jul 2025 – Apr 2026",
     tags: ["Python", "scikit-learn", "pandas", "PokeAPI"],
     repo: "https://github.com/pierrea5atwit/nuzlockeSystem2",
@@ -339,6 +370,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "projects",
     title: "NVIDIA vGPU Virtualization Research",
+    mark: "python",
     org: "Cloud Computing, Wentworth",
     when: "Feb – Apr 2026",
     tags: ["Python", "CuPy", "NVML", "pytest"],
@@ -353,6 +385,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "projects",
     title: "InterviewAI Coach",
+    mark: "javascript",
     when: "2026",
     tags: ["JavaScript", "faster-whisper", "Docker"],
     repo: "https://github.com/pierrea5atwit/Interview_Web_App",
@@ -364,6 +397,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "projects",
     title: "Water Quality Classifier",
+    mark: "python",
     when: "2025",
     tags: ["Python", "scikit-learn"],
     repo: "https://github.com/pierrea5atwit/waterQuality",
@@ -375,6 +409,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "projects",
     title: "FSH: A POSIX Shell",
+    mark: "c",
     org: "Operating Systems, Wentworth",
     when: "2026",
     tags: ["C"],
@@ -386,6 +421,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "projects",
     title: "This Site",
+    mark: "typescript",
     when: "2026",
     tags: ["TypeScript", "React", "Vite", "Canvas"],
     repo: "https://github.com/pierrea5atwit/andrew-portfol",
@@ -398,6 +434,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "projects",
     title: "Weather App",
+    mark: "java",
     org: "Java, Open-Meteo + geocoding APIs",
     when: "2025",
     tags: ["Java"],
@@ -409,6 +446,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "projects",
     title: "StudyTool",
+    mark: "javascript",
     org: "Group hackathon project",
     when: "2025",
     tags: ["JavaScript"],
@@ -420,6 +458,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "leadership",
     title: "Region 1 Membership Chair",
+    mark: "ghost-nsbe",
     org: "National Society of Black Engineers",
     when: "Apr 2026 – present",
     where: "New England",
@@ -431,6 +470,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "leadership",
     title: "Vice President",
+    mark: "ghost-nsbe",
     org: "National Society of Black Engineers, Wentworth",
     when: "Apr 2025 – 2026",
     where: "Boston, MA",
@@ -442,6 +482,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "leadership",
     title: "Career Peer Mentor",
+    mark: "ghost-wentworth",
     org: "Wentworth Co-ops & Careers",
     when: "Aug 2025 – present",
     where: "Boston, MA",
@@ -455,6 +496,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "education",
     title: "B.S. Computer Science",
+    mark: "ghost-wentworth",
     org: "Wentworth Institute of Technology",
     when: "Expected Dec 2027",
     where: "Boston, MA",
@@ -463,6 +505,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "education",
     title: "Coursework",
+    mark: "ghost-wentworth",
     org: "Wentworth Institute of Technology",
     tags: [
       "Operating Systems",
@@ -480,6 +523,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "education",
     title: "AI4ALL Research Cohort",
+    mark: "ghost-ai4all",
     when: "May – Oct 2026",
     points: [
       "Selected research cohort; produced the EquiBirth AI preterm-birth disparity study with a team of 7.",
@@ -488,6 +532,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "education",
     title: "Dean's List",
+    mark: "ghost-wentworth",
     org: "Wentworth Institute of Technology",
     when: "Spring 2025",
   },
