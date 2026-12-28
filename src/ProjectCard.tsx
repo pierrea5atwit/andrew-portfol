@@ -18,6 +18,17 @@ export default function ProjectCard({
   i: number;
   onOpen: (p: Project) => void;
 }) {
+  /* The card's visual anchor. Five of the eight earned a number; the other
+     three lead with the language they were written in instead. Inventing a
+     metric for those would make the five real ones worthless, which is the
+     same reason `CaseStudy.metric` is optional in the first place. */
+  const metric = p.caseStudy.metric;
+  const figure = metric ? metric.value : p.stack[0];
+  const label = metric ? metric.label : "built in";
+  /* Without the slice the lead technology would print twice: once as the
+     anchor, once as the first chip. */
+  const chips = metric ? p.stack : p.stack.slice(1);
+
   return (
     <article
       className={p.featured ? "card card--featured" : "card"}
@@ -30,14 +41,25 @@ export default function ProjectCard({
         onClick={() => onOpen(p)}
         aria-label={`${p.name}: read the case study`}
       >
+        <span className="card__index" aria-hidden="true">
+          {String(i + 1).padStart(2, "0")}
+        </span>
+
         <span className="pill">{p.tag}</span>
         <h3>{p.name}</h3>
         <p>{p.blurb}</p>
+
         <ul className="stack" aria-label={`${p.name} stack`}>
-          {p.stack.map((s) => (
+          {chips.map((s) => (
             <li key={s}>{s}</li>
           ))}
         </ul>
+
+        <span className="card__anchor">
+          <span className="card__anchor-figure">{figure}</span>
+          <span className="card__anchor-label">{label}</span>
+        </span>
+
         <span className="card__more" aria-hidden="true">
           case study
         </span>

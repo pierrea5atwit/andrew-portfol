@@ -410,12 +410,20 @@ h2::before {
 .stack {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem 0.7rem;
+  gap: 0.3rem 0.35rem;
   list-style: none;
-  margin: 1rem 0 0;
+  margin: 0.9rem 0 0;
   padding: 0;
   font-size: 0.68rem;
-  color: var(--faint);
+  color: var(--muted);
+}
+
+/* The same chip treatment the resume tags use, so the two halves of the
+   page read as one system. A bare run of grey words gave the card's lower
+   half no texture at all. */
+.stack li {
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.45rem;
 }
 
 .stack li + li::before {
@@ -556,6 +564,47 @@ h2::before {
 .filter__count {
   font-size: 0.66rem;
   opacity: 0.6;
+}
+
+/* ---------- the card's anchor and index ---------- */
+
+/* Large and faint in the corner, so eight cards read as an ordered run
+   rather than a heap. Decorative: the heading already names the project. */
+.card__index {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.8rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--dim);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Pushed to the card's foot so every card is bottom-weighted the same way,
+   whatever the blurb's length. */
+.card__anchor {
+  display: block;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.card__anchor-figure {
+  display: block;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.card__anchor-label {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--faint);
 }
 
 /* ---------- resume: entries ---------- */
@@ -927,6 +976,9 @@ footer p::before {
   background: none;
   border: 0;
   cursor: pointer;
+  /* Fills the card so the anchor's `margin-top: auto` has space to push
+     against, which is what bottom-weights every card the same way. */
+  flex: 1;
 }
 
 .card__more {
