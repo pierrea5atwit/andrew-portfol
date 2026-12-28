@@ -673,6 +673,65 @@ h2::before {
   font-weight: 400;
 }
 
+/* ---------- resume: the hovered entry ---------- */
+
+/* Deliberately NOT backdrop-filter. What sits behind a resume entry is
+   .ground, which is opaque on purpose so the globe is genuinely behind you
+   once you are past it. A blur there would composite every frame of every
+   hover and reveal nothing underneath. Over an opaque backdrop a real blur
+   and a layered translucent fill are indistinguishable; the fill is the one
+   that costs nothing. The rail cards and the dialog keep their real blur,
+   because the globe does move behind those. */
+.entry__panel {
+  position: absolute;
+  inset: 0.35rem -0.75rem;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  border: 1px solid var(--border-hi);
+  box-shadow: inset 0 1px 0 var(--border-hi);
+  background: linear-gradient(
+      to bottom,
+      var(--surface2) 0%,
+      transparent 70%
+    ),
+    var(--surface);
+  transition: opacity 180ms ease;
+}
+
+/* Content rides above the panel. Without this the panel paints over the text
+   it is supposed to sit behind. */
+.entry > *:not(.entry__panel) {
+  position: relative;
+  z-index: 1;
+}
+
+.entry:hover .entry__panel,
+.entry:focus-within .entry__panel,
+.entry.is-hover-probe .entry__panel {
+  opacity: 1;
+}
+
+/* The borders between entries would otherwise cut straight through the
+   panel's top and bottom edge. */
+.entry:hover,
+.entry:focus-within,
+.entry.is-hover-probe {
+  border-top-color: transparent;
+}
+
+.entry:hover + .entry,
+.entry:focus-within + .entry,
+.entry.is-hover-probe + .entry {
+  border-top-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry__panel {
+    transition-duration: 1ms;
+  }
+}
+
 /* ---------- footer ---------- */
 
 footer {

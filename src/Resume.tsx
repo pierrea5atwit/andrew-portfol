@@ -18,6 +18,10 @@ type Filter = ResumeKind | "all";
 function Entry({ e, showKind }: { e: ResumeEntry; showKind: boolean }) {
   return (
     <li className="entry">
+      {/* The darkening itself. At rest the entry has no background at all, so
+          the panel is the whole state change rather than a tint of one. */}
+      <div className="entry__panel" aria-hidden="true" />
+
       <div className="entry__head">
         <h3>
           {e.title}
