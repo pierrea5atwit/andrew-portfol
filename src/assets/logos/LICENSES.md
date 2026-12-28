@@ -14,11 +14,21 @@ CDN; see the build check in the plan that enforces this.
 | `liberty-mutual.png` | supplied by Andrew, 2026-12-27 | - | see Trademarks |
 | `hria.png` | supplied by Andrew, 2026-12-27 | - | see Trademarks |
 | `ai4all.png` | supplied by Andrew, 2026-12-27 | - | see Trademarks |
+| `wentworth.png` | supplied by Andrew, 2026-12-27 | - | see Trademarks |
+| `nsbe.png` | supplied by Andrew, 2026-12-27 | - | see Trademarks |
 
 The three PNGs are raster because none of those organizations publishes a
 vector. Each was trimmed to its artwork, capped at 110px tall (they render at
 52px, so this covers a 2x screen) and quantized to a few colors, taking the
 three from 59 KB to 10.4 KB combined.
+
+`wentworth.png` and `nsbe.png` are full-color crests containing black ink,
+which disappears into a near-black page. Inverting them is not an option the
+way it is for monochrome artwork: flipping real brand colors produces a logo
+that is simply wrong. On the dark theme they sit on a light ground instead,
+which is how both organizations present them on dark backgrounds. They are
+also left unquantized -- reducing their ink count merged Wentworth's yellow
+lions into its red chevron.
 
 `liberty-mutual.png` had a white ground baked in, which inverted to a black
 rectangle on the dark theme. Its luminance is now its alpha, so the mark is

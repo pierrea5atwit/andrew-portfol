@@ -983,6 +983,17 @@ h2::before {
   filter: invert(1);
 }
 
+/* A full-color crest with black ink in it vanishes into a near-black page,
+   and inverting is not an option the way it is for monochrome artwork --
+   flipping real brand colors produces a logo that is simply wrong. A light
+   ground is how both organizations present these on dark backgrounds. */
+:root[data-theme="dark"] .entry__mark--plate {
+  background: #f4f7f4;
+  padding: 0.3rem 0.4rem;
+  border-radius: 2px;
+  box-sizing: content-box;
+}
+
 /* Set as a watermark rather than a label: it is the shape of the name that
    reads at a glance, which is the same job the logos do. */
 .entry__ghost {

@@ -26,11 +26,22 @@ import typescript from "./assets/logos/typescript.svg";
 import ai4all from "./assets/logos/ai4all.png";
 import hria from "./assets/logos/hria.png";
 import libertyMutual from "./assets/logos/liberty-mutual.png";
+import nsbe from "./assets/logos/nsbe.png";
+import wentworth from "./assets/logos/wentworth.png";
 
 import { RESUME, type MarkId } from "./data";
 
 export type Mark =
-  | { kind: "logo"; src: string; invertOnDark?: boolean; wide?: boolean }
+  | {
+      kind: "logo";
+      src: string;
+      /** Monochrome artwork: flip it so it reads on a dark background. */
+      invertOnDark?: boolean;
+      /** Full-color artwork containing dark ink: give it a light ground. */
+      plateOnDark?: boolean;
+      /** A wordmark rather than a square icon; needs a wider gutter. */
+      wide?: boolean;
+    }
   | { kind: "ghost"; text: string };
 
 const LOGOS: Record<string, string> = {
@@ -43,6 +54,8 @@ const LOGOS: Record<string, string> = {
   ai4all,
   hria,
   "liberty-mutual": libertyMutual,
+  nsbe,
+  wentworth,
 };
 
 /* Liberty Mutual's mark is black artwork on transparency, so on the dark
@@ -57,15 +70,21 @@ const INVERT_ON_DARK = new Set(["liberty-mutual"]);
    the text runs underneath. */
 const WIDE = new Set(["liberty-mutual", "hria", "ai4all"]);
 
+/* Full-color crests carrying black ink -- Wentworth's shield and wordmark,
+   NSBE's torch and letters -- which would disappear into a near-black page.
+   Inverting is not an option the way it is for Liberty Mutual: these have
+   real brand colors and flipping them would produce a logo that is simply
+   wrong. They get a light ground instead, which is how both organizations
+   present them on dark backgrounds. */
+const PLATE_ON_DARK = new Set(["wentworth", "nsbe"]);
+
 /**
- * Down to two. Liberty Mutual, HRiA and AI4ALL became real logos once
- * Andrew supplied the artwork; NSBE and Wentworth still publish no usable
- * file, and nothing here is traced or approximated.
+ * Empty. Andrew supplied artwork for all six organizations that publish no
+ * public vector, so every marked entry now carries a real logo. Kept as the
+ * fallback path for any organization added later with no usable file --
+ * nothing here is ever traced or approximated.
  */
-const GHOSTS: Record<string, string> = {
-  "ghost-nsbe": "National Society of Black Engineers",
-  "ghost-wentworth": "Wentworth Institute of Technology",
-};
+const GHOSTS: Record<string, string> = {};
 
 export function markFor(id: MarkId | undefined): Mark | null {
   if (!id) return null;
@@ -75,6 +94,7 @@ export function markFor(id: MarkId | undefined): Mark | null {
       kind: "logo",
       src,
       invertOnDark: INVERT_ON_DARK.has(id),
+      plateOnDark: PLATE_ON_DARK.has(id),
       wide: WIDE.has(id),
     };
   }

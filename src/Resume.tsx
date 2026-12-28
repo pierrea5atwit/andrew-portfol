@@ -35,6 +35,7 @@ function Entry({ e, showKind }: { e: ResumeEntry; showKind: boolean }) {
             "entry__mark",
             mark.wide && "entry__mark--wide",
             mark.invertOnDark && "entry__mark--invert",
+            mark.plateOnDark && "entry__mark--plate",
           ]
             .filter(Boolean)
             .join(" ")}

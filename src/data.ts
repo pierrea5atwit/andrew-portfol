@@ -232,8 +232,8 @@ export type MarkId =
   | "javascript"
   | "dynatrace"
   | "liberty-mutual"
-  | "ghost-nsbe"
-  | "ghost-wentworth"
+  | "nsbe"
+  | "wentworth"
   | "hria"
   | "ai4all";
 
@@ -458,7 +458,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "leadership",
     title: "Region 1 Membership Chair",
-    mark: "ghost-nsbe",
+    mark: "nsbe",
     org: "National Society of Black Engineers",
     when: "Apr 2026 – present",
     where: "New England",
@@ -470,7 +470,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "leadership",
     title: "Vice President",
-    mark: "ghost-nsbe",
+    mark: "nsbe",
     org: "National Society of Black Engineers, Wentworth",
     when: "Apr 2025 – 2026",
     where: "Boston, MA",
@@ -482,7 +482,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "leadership",
     title: "Career Peer Mentor",
-    mark: "ghost-wentworth",
+    mark: "wentworth",
     org: "Wentworth Co-ops & Careers",
     when: "Aug 2025 – present",
     where: "Boston, MA",
@@ -496,7 +496,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "education",
     title: "B.S. Computer Science",
-    mark: "ghost-wentworth",
+    mark: "wentworth",
     org: "Wentworth Institute of Technology",
     when: "Expected Dec 2027",
     where: "Boston, MA",
@@ -505,7 +505,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "education",
     title: "Coursework",
-    mark: "ghost-wentworth",
+    mark: "wentworth",
     org: "Wentworth Institute of Technology",
     tags: [
       "Operating Systems",
@@ -532,7 +532,7 @@ export const RESUME: ResumeEntry[] = [
   {
     kind: "education",
     title: "Dean's List",
-    mark: "ghost-wentworth",
+    mark: "wentworth",
     org: "Wentworth Institute of Technology",
     when: "Spring 2025",
   },
